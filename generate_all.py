@@ -124,6 +124,16 @@ def generate_full_kit(
         + artist_count + pad_count + lead_count
     )
 
+    # Si hay un artista específico seleccionado y no se forzaron BPM/raíz/kick,
+    # usar el tempo, tónica y estilo de bombo investigados para ese artista.
+    artist_cfg = ARTIST_STYLES.get(artist_style) if include_artist else None
+    if bpm is None:
+        bpm = float(artist_cfg["bpm"]) if artist_cfg else 155.0
+    if root_midi is None:
+        root_midi = int(artist_cfg["root"]) if artist_cfg else 50
+    if kick_style is None:
+        kick_style = str(artist_cfg.get("kick_style", "hybrid")) if artist_cfg else "hybrid"
+
     # Etiqueta del set: explícita (--set-name) o derivada del artista seleccionado.
     if set_name is None:
         if include_artist and artist_style not in ("none", "all"):
@@ -290,10 +300,10 @@ def generate_full_kit(
 
 def main():
     parser = argparse.ArgumentParser(description="Generador completo de secuencias MIDI Acid para Bitwig Studio")
-    parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
-    parser.add_argument("--root", type=str, default="50", help="Nota raíz MIDI o nombre (default: 50 / D3)")
+    parser.add_argument("--bpm", type=float, default=None, help="Tempo en BPM (default: propio del artista o 155.0)")
+    parser.add_argument("--root", type=str, default=None, help="Nota raíz MIDI o nombre (default: propia del artista o 50 / D3)")
     parser.add_argument("--variations", type=int, default=1, help="Número de variaciones a generar (default: 1)")
-    parser.add_argument("--kick-style", type=str, default="hybrid",
+    parser.add_argument("--kick-style", type=str, default=None,
                         choices=["hybrid", "rolling", "syncopated", "stutter", "offbeat_push", "predrop_break"],
                         help="Estilo del Kick: hybrid, rolling, syncopated, stutter, offbeat_push, predrop_break")
     parser.add_argument("--give-me-acid-style", type=str, default="driving_lead",
@@ -327,10 +337,12 @@ def main():
         prompt_and_configure_clips_dir()
         return
 
-    try:
-        root_midi = int(args.root)
-    except ValueError:
-        root_midi = note_name_to_midi(args.root)
+    root_midi = None
+    if args.root is not None:
+        try:
+            root_midi = int(args.root)
+        except ValueError:
+            root_midi = note_name_to_midi(args.root)
 
     generate_full_kit(
         bpm=args.bpm,

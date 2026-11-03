@@ -56,7 +56,7 @@ flowchart TD
     params["Parámetros<br/>--bpm · --root<br/>--bars · --seed"]
 
     params --> grid["Rejilla de 16 semicorcheas<br/>nota · acento · slide · gate"]
-    grid --> engine["Motor rítmico<br/>driving_dark · rolling_acid<br/>staccato_machine<br/>schranz_stab"]
+    grid --> engine["Firma rítmica del artista<br/>esqueleto A / B<br/>frase · acentos · gate"]
 
     engine --> overlap["resolve_same_pitch_overlaps()<br/>acorta slides solapados"]
     overlap --> writer["midi_core escribe<br/>SMF 0 · 480 PPQ"]
@@ -151,31 +151,63 @@ python3 lead_pattern.py --style sync_screamer --replicantwave
 python3 lead_pattern.py --style all                         # pack de 8 leads
 ```
 
-### Estilos de artistas (`BassAcid_Artists.py`)
+### Estilos de artistas (`BassAcid_Artists.py` / `midi_core.py`)
 
-Patrones **originales inspirados en la escuela** de cada artista, no transcripciones. Cada estilo
-usa su propio BPM y tónica por defecto; `--bpm` y `--root` los sobrescriben.
+Perfiles rítmicos **investigados en YouTube** a partir de temas clave y sets en vivo de cada
+artista, centralizados en `ARTIST_RHYTHM_PROFILES` dentro de [`midi_core.py`](midi_core.py).
+La diferencia entre estilos **no es la tónica**: cada artista tiene su subdivisión rítmica
+propia (dónde golpea, qué pasos calla para el bombo, ligaduras de varios pasos `_`, ratchets
+de fusa 1/32 `r`, duración de gate, swing y frase de 4 compases). Además, al generar un kit
+completo asociado a un artista (`generate_all.py --artist-style <clave>` o desde la GUI),
+`midi_core.py` imprime variantes complementarias del ritmo de ese artista sobre las pistas
+compañeras del kit (`01..07`) para que dos sets de artistas distintos nunca compartan el
+mismo patrón cambiando solo la nota raíz.
 
-| Clave | Artista | Sonido | BPM | Raíz |
-|---|---|---|---|---|
-| `dax_j` | Dax J | Dark driving acid, frigio/tritono y stabs secos | 145 | C3 (48) |
-| `chris_liebing` | Chris Liebing | Driving acid techno, 16ths incansables | 138 | A2 (45) |
-| `999999999` | 999999999 | Hard acid staccato con ráfagas de fusas | 150 | G2 (43) |
-| `sara_landry` | Sara Landry | Hard techno acid corto y agresivo | 152 | A2 (45) |
-| `i_hate_models` | I Hate Models | Acid industrial melódico, slides largos | 145 | E2 (40) |
-| `amelie_lens` | Amelie Lens | Peak-time: 4x4, contratiempos y build | 140 | A2 (45) |
-| `charlotte_de_witte` | Charlotte de Witte | Rolling hipnótico de motivo repetido | 138 | G2 (43) |
-| `boston_168` | Boston 168 | Acid modular lento, notas largas | 135 | D3 (50) |
-| `reinier_zonneveld` | Reinier Zonneveld | Rolling filth sin respiro | 148 | G2 (43) |
-| `t78` | T78 | Rolling 303 clásico con tritono | 140 | Bb2 (46) |
-| `hardfloor` | Hardfloor | Old-school acid, slides largos | 140 | C3 (48) |
-| `klangkuenstler` | Klangkuenstler | Schranz/hard techno: stabs y stutter | 150 | F#2 (42) |
+| Clave | Artista | Esqueleto compás A | Frase | BPM | Raíz | Referencia YouTube |
+|---|---|---|---|---|---|---|
+| `dax_j` | Dax J | `X·xX·xX·xX·xX·s·` | ABAB | 144 | C3 (48) | *Speedball* / *Universal Future* (Monnom Black) |
+| `chris_liebing` | Chris Liebing | `·X··x·X··x·X··x·` | ABAB | 133 | A2 (45) | *Aufbau* / CLR Modular & Maschine Hybrid Live |
+| `999999999` | 999999999 | `Xr·x··r·X·r··x·r` | AABB | 148 | G2 (43) | *300000003* / *000000005* / Awakenings Hardware Live |
+| `sara_landry` | Sara Landry | `·gxX·gxX·gxX·gxX` | ABBA | 152 | A2 (45) | *Legacy* / *Peer Pressure* (Hekate / Verknipt) |
+| `i_hate_models` | I Hate Models | `X_·x_·s___·X_·x_` | ABAB | 144 | E2 (40) | *Daydream* / *Werewolf Disco Club* |
+| `amelie_lens` | Amelie Lens | `··X···X···X···X·` | AABB | 138 | A2 (45) | *Exhale* / *Higher* (Lenske) |
+| `charlotte_de_witte` | Charlotte de Witte | `Xx···xx·Xx··xx··` | ABAB | 138 | G2 (43) | *Overdrive* / *Doppler* / *Sgadi Li Mi* (KNTXT) |
+| `boston_168` | Boston 168 | `X___···s___···x_` | ABBB | 126 | E2 (40) | *Oblivion* (Odd Even, 126 BPM, E Minor) |
+| `reinier_zonneveld` | Reinier Zonneveld | `xX·xxX·xxX·xxX·x` | AABB | 146 | G2 (43) | *Hard Gaan* / *Acid Octopus* (Filth on Acid) |
+| `t78` | T78 | `Xxx·x·······X·s·` | ABAB | 132 | A2 (45) | *Acid Lick* / *Megator* (Autektone) |
+| `hardfloor` | Hardfloor | `x·s_x·x·s_x·xXs·` | AAAB | 136 | F#2 (42) | *Acperience 1* (Harthouse 1992) |
+| `klangkuenstler` | Klangkuenstler | `··x·r··X·r·X··r·` | ABAB | 150 | F#2 (42) | *Weltschmerz* / *Deine Angst* (Outworld) |
 
-Motores rítmicos disponibles: `driving_dark`, `staccato_machine`, `industrial_melodic`,
-`hypnotic_drive`, `peak_time`, `rolling_acid` y `schranz_stab`.
+Símbolos de la firma: `X` acento, `x` nota normal, `g` fantasma, `s` slide (acento + legato),
+`_` ligadura (prolonga la nota anterior +1 semicorchea), `r` ratchet 1/32 (doble golpe de
+fusa dentro del paso) y `·` silencio. Cada artista tiene **dos compases** (A y B), motivos
+melódicos deterministas (`motif_a` / `motif_b`) y un orden de frase (`ABAB`, `AABB`, `ABBA`,
+`AAAB`, `ABBB`), más un turnaround propio en el último tiempo del compás 4.
 
-En el pack independiente (`--style all`) cada artista usa su BPM/tónica. Dentro de
-`generate_all.py`, el `--bpm` y `--root` globales mandan sobre todos los estilos del kit.
+**Motor único en `midi_core.py`.** Los 12 estilos y la adaptación rítmica de kits pasan por
+`render_skeleton_bar()`, `build_artist_rhythm_events()` e `imprint_artist_rhythm()` en
+[`midi_core.py`](midi_core.py). Las firmas se validan al importar el módulo con
+`validate_rhythm_signature()`.
+
+**Verificar que no se parecen.** `--report` mide la similitud rítmica de los 12 estilos
+entre sí sobre el loop de 4 compases (ataques 1/16 y 1/32, acentos y subdivisión/gate):
+
+```bash
+python3 BassAcid_Artists.py --report
+```
+
+```
+  Máxima similitud: 0.491 | Media: 0.274
+  Ningún par comparte el mismo ritmo.
+  Firmas rítmicas únicas: 12 de 12 estilos
+  Densidad del catálogo: 0.19 - 0.75 (10 niveles distintos)
+```
+
+La semilla cambia variaciones secundarias y micro-timing, **no** los ataques: la identidad
+rítmica de cada artista es estable entre tomas (`--seed` reproduce una toma concreta).
+
+En el pack independiente (`--style all`) y al invocar `generate_all.py --artist-style <clave>`
+sin forzar `--bpm`/`--root`, cada artista usa su BPM, tónica y estilo de kick investigados.
 
 ### Pads y leads para ReplicantWave
 

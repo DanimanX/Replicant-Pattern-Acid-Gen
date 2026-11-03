@@ -31,6 +31,9 @@ from midi_core import (
     TICKS_PER_BAR,
     note_name_to_midi,
     build_timestamped_filename,
+    resolve_artist_key,
+    ARTIST_RHYTHM_PROFILES,
+    add_notes_to_track,
 )
 
 # Estilos disponibles de Hard Techno
@@ -84,12 +87,19 @@ def generate_acid_kick(
     seq = MidiSequence(name=seq_name, bpm=bpm)
     track = seq.track
 
+    # Si el archivo pertenece a un set de artista, adaptar el estilo de rumble/fill
+    # al perfil rítmico investigado de ese artista en midi_core.
+    kit_artist_key = resolve_artist_key(str(output_path)) if output_path else None
+    artist_cfg = ARTIST_RHYTHM_PROFILES.get(kit_artist_key) if kit_artist_key else None
+    effective_style = artist_cfg.get("kick_style", style_clean) if (artist_cfg and style_clean == "hybrid") else style_clean
+    artist_swing = artist_cfg.get("swing", 0.0) if artist_cfg else 0.0
+
     main_hits = 0
     ghost_hits = 0
+    kick_notes: List[dict] = []
 
     def add_kick(tick: int, velocity: int, duration_ratio: float = 0.8, is_ghost: bool = False):
         nonlocal main_hits, ghost_hits
-        # Humanización sutil (micro-desplazamiento de timing y variación de volumen)
         timing_offset = 0
         if humanize:
             timing_offset = random.randint(-3, 3)
@@ -100,7 +110,13 @@ def generate_acid_kick(
 
         actual_tick = max(0, tick + timing_offset)
         duration = max(20, int(TICKS_PER_16TH * duration_ratio))
-        track.add_note(tick=actual_tick, duration_ticks=duration, note=note, velocity=velocity, channel=channel)
+        kick_notes.append({
+            "tick": actual_tick,
+            "dur": duration,
+            "note": note,
+            "vel": velocity,
+            "is_ghost": is_ghost,
+        })
 
         if is_ghost:
             ghost_hits += 1
@@ -118,7 +134,6 @@ def generate_acid_kick(
         # ---------------------------------------------------------------------
         # A. KICKS PRINCIPALES 4-ON-THE-FLOOR (Beats 1, 2, 3, 4)
         # ---------------------------------------------------------------------
-        # Dinámica por beat: el Beat 1 es el más pesado, Beat 3 fuerte, Beats 2 y 4 ligeramente matizados
         beat_velocities = [
             main_vol,
             int(main_vol * 0.96),
@@ -127,67 +142,72 @@ def generate_acid_kick(
         ]
 
         for beat in range(4):
-            # En el estilo pre-drop break, silenciar los últimos 2 tiempos del compás 4
-            if style_clean == "predrop_break" and is_last_bar_of_phrase and beat >= 2:
+            if effective_style == "predrop_break" and is_last_bar_of_phrase and beat >= 2:
                 continue
 
-            # En el compás final con fill activo, omitir el beat 4 si entra redoble continuo
-            if enable_fill and is_last_bar_of_phrase and beat == 3 and style_clean in ["stutter", "hybrid"]:
+            if enable_fill and is_last_bar_of_phrase and beat == 3 and effective_style in ["stutter", "hybrid", "rolling", "syncopated"]:
                 continue
 
             beat_tick = bar_tick + (beat * 4) * TICKS_PER_16TH
             add_kick(beat_tick, beat_velocities[beat], duration_ratio=0.85, is_ghost=False)
 
         # ---------------------------------------------------------------------
-        # B. GHOST KICKS, RUMBLE Y GALOPES ESPECÍFICOS SEGÚN ESTILO
+        # B. GHOST KICKS, RUMBLE Y GALOPES ESPECÍFICOS SEGÚN ESTILO / ARTISTA
         # ---------------------------------------------------------------------
         if enable_ghosts:
-            if style_clean == "rolling" or (style_clean == "hybrid" and bar_idx in [0, 2]):
+            if artist_cfg is not None:
+                # Rumble guiado por el esqueleto rítmico del artista (evita que dos artistas
+                # tengan el mismo patrón de bombo dentro de sus kits)
+                phrase = artist_cfg.get("phrase", "ABAB")
+                skel = artist_cfg["skeleton_a"] if phrase[bar_idx] == "A" else artist_cfg["skeleton_b"]
+                for step in range(16):
+                    if step % 4 == 0:
+                        continue  # ya cubierto por el 4x4 principal
+                    if enable_fill and is_last_bar_of_phrase and step >= 12:
+                        continue
+                    ch = skel[step]
+                    sw = int(round(TICKS_PER_16TH * artist_swing)) if (artist_swing and step % 2 == 1) else 0
+                    s_tick = bar_tick + step * TICKS_PER_16TH + sw
+                    if ch in ("X", "s", "r"):
+                        add_kick(s_tick, min(115, ghost_vol + 14), duration_ratio=0.55, is_ghost=True)
+                    elif ch == "g":
+                        add_kick(s_tick, max(35, ghost_vol - 8), duration_ratio=0.42, is_ghost=True)
+            elif effective_style == "rolling" or (effective_style == "hybrid" and bar_idx in [0, 2]):
                 # ROLLING RUMBLE: empuje continuo en semicorcheas 2, 3 y 4 de cada tiempo
                 for beat in range(4):
                     if enable_fill and is_last_bar_of_phrase and beat == 3:
                         continue
 
-                    # Semicorcheas previas al beat (paso 3 = semicorchea 4) tienen más fuerza
                     beat_base = bar_tick + (beat * 4) * TICKS_PER_16TH
 
-                    # Semicorchea 2 (paso 1): ghost leve
                     if random.random() > 0.35:
                         add_kick(beat_base + 1 * TICKS_PER_16TH, int(ghost_vol * 0.85), duration_ratio=0.45, is_ghost=True)
 
-                    # Semicorchea 3 (paso 2 / offbeat): ghost medio
                     if random.random() > 0.25:
                         add_kick(beat_base + 2 * TICKS_PER_16TH, int(ghost_vol * 0.95), duration_ratio=0.50, is_ghost=True)
 
-                    # Semicorchea 4 (paso 3 / pre-beat): empuje rumble fuerte
                     if random.random() > 0.15:
                         add_kick(beat_base + 3 * TICKS_PER_16TH, ghost_vol + 8, duration_ratio=0.60, is_ghost=True)
 
-            elif style_clean == "syncopated" or (style_clean == "hybrid" and bar_idx == 1):
-                # INDUSTRIAL SINCOPADO: kicks dobles inesperados y acentos cruzados
-                # Compás con bombos extras en semicorchea 6 (beat 2 contratiempo) y 14 (beat 4 contratiempo)
+            elif effective_style == "syncopated" or (effective_style == "hybrid" and bar_idx == 1):
                 sync_steps = [6, 14]
                 for s in sync_steps:
                     if random.random() > 0.20:
                         s_tick = bar_tick + s * TICKS_PER_16TH
                         add_kick(s_tick, int(main_vol * 0.90), duration_ratio=0.70, is_ghost=False)
 
-                # Rumble de soporte en pasos 3, 7, 11, 15
                 for s in [3, 7, 11]:
                     if random.random() > 0.30:
                         s_tick = bar_tick + s * TICKS_PER_16TH
                         add_kick(s_tick, ghost_vol, duration_ratio=0.50, is_ghost=True)
 
-            elif style_clean == "offbeat_push":
-                # OFFBEAT PUSH: Bombo secundario pesado en contratiempo (pasos 2, 6, 10, 14)
+            elif effective_style == "offbeat_push":
                 for beat in range(4):
                     s_tick = bar_tick + (beat * 4 + 2) * TICKS_PER_16TH
                     add_kick(s_tick, int(main_vol * 0.88), duration_ratio=0.75, is_ghost=False)
 
-            elif style_clean == "stutter":
-                # SCHRANZ STUTTER: Kicks con micro-redobles cada 2 compases
+            elif effective_style == "stutter":
                 if bar_idx in [1, 3]:
-                    # Stutter en el tiempo 4 (semicorcheas 12, 13, 14, 15 en ráfaga rápida)
                     for step_idx in [12, 13, 14, 15]:
                         s_tick = bar_tick + step_idx * TICKS_PER_16TH
                         v = int(ghost_vol + (step_idx - 11) * 15)
@@ -197,26 +217,25 @@ def generate_acid_kick(
         # C. REDOBLES Y REMATES EN EL COMPÁS 4 (O CADA 4 COMPASES)
         # ---------------------------------------------------------------------
         if enable_fill and is_last_bar_of_phrase:
-            if style_clean in ["stutter", "hybrid"]:
-                # Clímax de fusas (32nd notes): ametralladora en los pasos 12 a 16
+            if effective_style in ["stutter", "hybrid"]:
                 fill_start = bar_tick + 12 * TICKS_PER_16TH
-                # 8 golpes en fusas (32nd notes) desde la semicorchea 13 hasta el final
                 for f_idx in range(8):
                     f_tick = fill_start + f_idx * TICKS_PER_32ND
-                    f_vol = int(85 + (f_idx / 7.0) * 42)  # Crescendo dinámico de 85 a 127
+                    f_vol = int(85 + (f_idx / 7.0) * 42)
                     add_kick(f_tick, f_vol, duration_ratio=0.45, is_ghost=(f_idx < 4))
 
-            elif style_clean in ["rolling", "syncopated"]:
-                # Fill clásico hard techno: semicorcheas aceleradas 10, 12, 13, 14, 15
+            elif effective_style in ["rolling", "syncopated"]:
                 accel_steps = [(10, 105), (12, 112), (13, 118), (14, 124), (15, 127)]
                 for step_idx, v in accel_steps:
                     s_tick = bar_tick + step_idx * TICKS_PER_16TH
                     add_kick(s_tick, v, duration_ratio=0.60, is_ghost=False)
 
-            elif style_clean == "predrop_break":
-                # Silencio total en los tiempos 3 y 4 para dejar caer el drop en el siguiente compás
-                # No se añaden notas en las líneas 9 a 16
+            elif effective_style == "predrop_break":
                 pass
+
+    add_notes_to_track(track, kick_notes, channel=channel)
+    main_hits = sum(1 for n in kick_notes if not n.get("is_ghost"))
+    ghost_hits = sum(1 for n in kick_notes if n.get("is_ghost"))
 
     # Guardar archivo MIDI
     if output_path is None:

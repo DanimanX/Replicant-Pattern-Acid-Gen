@@ -3,6 +3,110 @@
 Todos los cambios relevantes de este proyecto. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [Sin publicar] - 2026-11-03 (motor rítmico por artista en `midi_core.py` e investigación en YouTube)
+
+Los archivos MIDI generados entre kits de distintos artistas (`DaxJ_01..07` vs `999999999_01..07`)
+y entre varios estilos del catálogo seguían pareciéndose porque:
+1. Las pistas `01..07` del kit maestro usaban siempre el mismo bucle de semicorcheas al 85 % de
+   densidad cambiando únicamente el BPM y la nota raíz.
+2. El alfabeto de esqueletos solo permitía golpes sueltos de 1/16 (`.xXgs`), sin ligaduras
+   sostenidas de varios pasos (`_`) ni ratchets de fusa 1/32 (`r`).
+
+### Añadido
+
+- **Perfiles rítmicos investigados en YouTube (`ARTIST_RHYTHM_PROFILES`) en `midi_core.py`**:
+  cada uno de los 12 artistas incluye referencias de temas/sets de YouTube, tempo real, tónica,
+  esqueletos A/B con símbolos extendidos (`_` ligadura multi-paso y `r` ratchet de fusa 1/32),
+  motivos deterministas (`motif_a` / `motif_b`), swing, gates diferenciados y `kick_style`.
+- **Motor rítmico centralizado en `midi_core.py`**: `validate_rhythm_signature()`,
+  `render_skeleton_bar()`, `build_artist_rhythm_events()`, `ARTIST_FILLS`,
+  `imprint_artist_rhythm()` y `gate_mask()`.
+- **Impresión rítmica automática en kits de artista (`KitNamer` + `add_notes_to_track`)**:
+  al generar un kit para un artista, las pistas compañeras (`01_GiveMeAcid`, `02_Rolling_303`,
+  `03_Aggressive`, `04_Blade`, `05_Acid_Kick`, `06_Acid_HiHat`, `07_Rush`) adoptan variaciones
+  estructurales alineadas al pulso del esqueleto de ese artista, conservando su paleta de alturas.
+
+### Cambiado
+
+- Turnarounds de artista acotados al último tiempo (pasos 12..15) del compás 4 para preservar
+  el 75 % del compás final con la firma propia del artista.
+- `generate_all.py` y `gui_generator.py` adoptan automáticamente el BPM, la tónica y el
+  `kick_style` del artista seleccionado cuando no se fuerzan manualmente.
+
+### Corregido
+
+- **`onset_mask()` y `accent_mask()`**: se reemplazó `round(tick / ticks_per_step)` por
+  división entera con tolerancia (`(tick + 15) // ticks_per_step`) para que las fusas (`+60`
+  ticks) y el swing no se redondeen al paso siguiente ni envuelvan el paso `63.5` al `0`.
+- **Solapes de mismo pitch en `acid_kick_pattern.py` y `add_notes_to_track()`**:
+  `resolve_same_pitch_overlaps()` se aplica ahora a todas las pistas (incluido el bombo).
+
+### Verificado
+
+- Similitud rítmica entre los 12 artistas (`BassAcid_Artists.py --report`): máxima
+  **0.714 → 0.491**, media **0.424 → 0.274**, **0 pares idénticos**, notas por clip de
+  **12 a 54**, y duración media de gate de **25 a 427 ticks**.
+- Similitud de pistas compañeras (`01_GiveMeAcid`) entre kits de distintos artistas
+  (`DaxJ`, `999999999`, `SaraLandry`, `Boston168`): **0.197 – 0.394** (antes ~0.95).
+
+---
+
+## [Sin publicar] - 2026-11-03 (firmas rítmicas por artista)
+
+Los patrones de artista se parecían demasiado entre sí. La causa no era la tonalidad:
+tres estilos compartían motor y densidad al 100 %, así que sus ataques eran idénticos y
+solo cambiaba la raíz.
+
+Medido sobre el loop de 4 compases, antes del cambio: **3 pares con el mismo ritmo**
+(Jaccard de ataques 1.000) y similitud combinada máxima 0.961, media 0.619.
+
+### Añadido
+
+- **Firma rítmica por artista** en `BassAcid_Artists.py`: dos compases de 16 pasos con
+  símbolos (`X` acento, `x` nota, `g` fantasma, `s` slide, `.` silencio), orden de frase
+  de 4 compases (`ABAB`, `AABB`, `ABBA`, `AAAB`), gates de articulación, contorno de
+  alturas, probabilidad de salto de octava, swing y sesgo hacia la tónica.
+- **Un solo renderizador** guiado por la firma, en lugar de siete motores con lógica
+  duplicada. Los motores anteriores (`driving_dark`, `rolling_acid`, `schranz_stab`...)
+  desaparecen; el redoble final pasa a ser un «fill» por familia de sonido.
+- **`validate_signature()`**, ejecutada al importar el módulo: rechaza firmas de
+  longitud distinta de 16, símbolos desconocidos, frases que no sean 4 compases A/B y
+  gates no positivos.
+- **`--report`** en `BassAcid_Artists.py`: matriz de similitud rítmica entre los 12
+  estilos, con rejilla de ataques, máxima, media y aviso si dos estilos coinciden.
+- En `midi_core.py`, utilidades de análisis reutilizables: `onset_mask()`,
+  `accent_mask()`, `jaccard()`, `rhythm_similarity()`, `rhythm_report()` y
+  `format_onset_grid()`.
+
+### Cambiado
+
+- Los 12 estilos suenan y se leen distinto: densidad de 0.34 a 1.00 en 10 niveles,
+  acentos entre 8 y 36 por clip, frases de 1 a 4 compases.
+- La semilla altera alturas y velocidades, pero **no** los ataques: la identidad rítmica
+  de cada artista es estable entre tomas.
+
+### Corregido
+
+- **Redobles superpuestos**: el fill del último compás se añadía encima del esqueleto,
+  dejando dos notas en el mismo tick peleando por el mismo Note-Off. Ahora el compás
+  final reserva su segunda mitad para el redoble.
+- **`_fill_linear` duplicaba medio compás** al re-renderizar el esqueleto ya escrito.
+- Dos firmas tenían un paso de menos: lo detectó el validador al importar, no un test
+  manual.
+
+### Verificado
+
+- Similitud combinada: máxima **0.961 → 0.714**, media **0.619 → 0.424**.
+- Pares con el mismo ritmo: **3 → 0**. Firmas únicas: 12 de 12.
+- Los 12 clips parseados: SMF 0 / 1 pista / 480 PPQ, sin solapes de mismo pitch, sin
+  notas sin cerrar y **sin notas duplicadas** en el mismo tick.
+- Validación negativa: rechaza firma corta, símbolo inválido, frase inválida, firma sin
+  notas y gate cero.
+- Kit completo y GUI siguen funcionando; sets de Dax J y 999999999 regenerados en el
+  mismo minuto sin colisión de nombres.
+
+---
+
 ## [Sin publicar] - 2026-11-03 (sets con etiqueta y correlativo)
 
 Evita que dos kits generados en el mismo minuto se sobrescriban. Antes, un segundo kit

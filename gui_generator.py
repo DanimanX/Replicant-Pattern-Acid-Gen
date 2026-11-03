@@ -497,7 +497,7 @@ class AcidGeneratorGUI(tk.Tk):
         )
 
     def on_artist_selected(self, event=None):
-        """Ajusta BPM y tónica sugeridos al elegir un artista."""
+        """Ajusta BPM, tónica y estilo de kick sugeridos al elegir un artista."""
         key = self._artist_key()
         cfg = ARTIST_STYLES.get(key)
         if cfg is None:
@@ -505,9 +505,20 @@ class AcidGeneratorGUI(tk.Tk):
             return
         self.bpm_var.set(f"{cfg['bpm']:.1f}")
         self.root_var.set(f"{cfg['root']} ({midi_to_note_name(cfg['root'])})")
+        kick_map = {
+            "hybrid": "hybrid (Evolución 4 compases)",
+            "rolling": "rolling (Rolling Rumble)",
+            "syncopated": "syncopated (Industrial Sincopado)",
+            "stutter": "stutter (Schranz / Ametralladora)",
+            "offbeat_push": "offbeat_push (Offbeat Push)",
+            "predrop_break": "predrop_break (Pre-Drop Break)",
+        }
+        k_style = cfg.get("kick_style", "hybrid")
+        if k_style in kick_map:
+            self.kick_style_var.set(kick_map[k_style])
         self.status_var.set(
             f"Artista '{cfg['artist']}' seleccionado: {cfg['bpm']:.0f} BPM | "
-            f"Tónica {midi_to_note_name(cfg['root'])} ({cfg['root']})"
+            f"Tónica {midi_to_note_name(cfg['root'])} ({cfg['root']}) | Kick {k_style}"
         )
 
     def choose_clips_dir(self):
