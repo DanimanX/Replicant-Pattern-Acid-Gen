@@ -8,6 +8,8 @@ Uso:
     python3 generate_all.py
     python3 generate_all.py --bpm 135 --root 46 --variations 1
     python3 generate_all.py --bpm 155 --root 50 --variations 3
+    python3 generate_all.py --pad-style all --lead-style all   # pads y leads para ReplicantWave
+    python3 generate_all.py --artist-style dax_j --set-name DaxJ_145   # nombres sin colisión
     python3 generate_all.py --configure
     python3 generate_all.py --clips-dir "/ruta/personalizada"
 """
@@ -28,6 +30,8 @@ from midi_core import (
     note_name_to_midi,
     get_timestamp_prefix,
     build_timestamped_filename,
+    sanitize_tag,
+    KitNamer,
 )
 from BassAcid import generate_bass_acid, DEFAULT_OUTPUT_STEM as BASS_ROLLING_STEM
 from BassAcid_Aggressive import generate_bass_acid_aggressive, DEFAULT_OUTPUT_STEM as BASS_AGGRESSIVE_STEM
@@ -43,16 +47,39 @@ from BassAcid_Artists import (
     default_output_stem as artist_output_stem,
     ARTIST_STYLES,
 )
+from pad_pattern import (
+    generate_pad_pattern,
+    default_output_stem as pad_output_stem,
+    PAD_STYLES,
+)
+from lead_pattern import (
+    generate_lead_pattern,
+    default_output_stem as lead_output_stem,
+    LEAD_STYLES,
+)
 from acid_kick_pattern import generate_acid_kick, default_output_stem as kick_output_stem
 from acid_hat_pattern import generate_acid_hat, DEFAULT_OUTPUT_STEM as HAT_STEM
 
 
-def resolve_output(stem: str, suffix: str, output_dir: Path, timestamp: str, use_timestamp: bool) -> Path:
+def resolve_output(
+    stem: str,
+    suffix: str,
+    output_dir: Path,
+    timestamp: str,
+    use_timestamp: bool,
+    namer: "KitNamer" = None,
+) -> Path:
     """
-    Resuelve la ruta de salida usando el nombre canónico del script (un archivo por script),
-    idéntico al que genera cada script de forma individual.
+    Resuelve la ruta de salida de un clip del kit.
+
+    Con `namer` el nombre lleva etiqueta de set y correlativo
+    (`YYYYMMDDHHMM_<Set>_<NN>_<stem>.mid`), lo que evita que dos sets del mismo
+    minuto compartan archivos. Sin `namer` se mantiene el nombre canónico de
+    siempre (`YYYYMMDDHHMM_<stem>.mid`).
     """
     name = f"{stem}{suffix}"
+    if namer is not None:
+        return namer.path_for(name)
     if use_timestamp:
         return build_timestamped_filename(name, directory=output_dir, timestamp=timestamp)
     return output_dir / f"{name}.mid"
@@ -70,7 +97,10 @@ def generate_full_kit(
     include_give_me_acid: bool = True,
     give_me_acid_style: str = "driving_lead",
     include_artist: bool = True,
-    artist_style: str = "dax_j"
+    artist_style: str = "dax_j",
+    pad_style: str = "none",
+    lead_style: str = "none",
+    set_name: str = None,
 ):
     output_dir = SCRIPT_DIR / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -86,7 +116,23 @@ def generate_full_kit(
     if include_artist and artist_style != "none":
         artist_count = len(ARTIST_STYLES) if artist_style == "all" else 1
 
-    total_tracks = 5 + (1 if include_rush else 0) + (1 if include_give_me_acid else 0) + artist_count
+    pad_count = 0 if pad_style == "none" else (len(PAD_STYLES) if pad_style == "all" else 1)
+    lead_count = 0 if lead_style == "none" else (len(LEAD_STYLES) if lead_style == "all" else 1)
+
+    total_tracks = (
+        5 + (1 if include_rush else 0) + (1 if include_give_me_acid else 0)
+        + artist_count + pad_count + lead_count
+    )
+
+    # Etiqueta del set: explícita (--set-name) o derivada del artista seleccionado.
+    if set_name is None:
+        if include_artist and artist_style not in ("none", "all"):
+            set_name = ARTIST_STYLES[artist_style]["stem"]
+        elif include_artist and artist_style == "all":
+            set_name = "Artists"
+        else:
+            set_name = "Kit"
+    set_tag = sanitize_tag(set_name) or "Kit"
 
     print("=" * 68)
     print("   GENERADOR ACID TECHNO MIDI PARA BITWIG STUDIO")
@@ -96,18 +142,22 @@ def generate_full_kit(
     print(f"Pistas por kit:    {total_tracks}")
     print(f"Estilo de Kick:    {kick_style.upper()} (Compases de 4 dinámicos)")
     print(f"Destino local:     {output_dir}")
+    print(f"Etiqueta del set:  {set_tag}")
     print(f"Destino Bitwig:    {active_clips_dir}\n")
 
     for v in range(1, variations + 1):
         suffix = f"_var{v}" if variations > 1 else ""
         ts = get_timestamp_prefix() if use_timestamp else ""
+        # Con use_timestamp=False se mantiene el nombre canónico sin fecha (modo API),
+        # sin correlativo: así no cambia el contrato de quien ya usaba ese modo.
+        namer = KitNamer(directory=output_dir, tag=set_tag, timestamp=ts) if use_timestamp else None
 
         print(f"--- [Variación {v}/{variations}] Generando archivos MIDI ---")
         idx = 1
 
         # 1. BassAcid Give Me Acid (Marie Vaunt & A*S*Y*S style)
         if include_give_me_acid:
-            gma_out = resolve_output(give_me_acid_output_stem(give_me_acid_style), suffix, output_dir, ts, use_timestamp)
+            gma_out = resolve_output(give_me_acid_output_stem(give_me_acid_style), suffix, output_dir, ts, use_timestamp, namer)
             gma_paths, gma_notes = generate_bass_acid_give_me_acid(
                 bpm=bpm,
                 root_note=root_midi,
@@ -119,7 +169,7 @@ def generate_full_kit(
             idx += 1
 
         # 2. BassAcid (Rolling 303)
-        b1_out = resolve_output(BASS_ROLLING_STEM, suffix, output_dir, ts, use_timestamp)
+        b1_out = resolve_output(BASS_ROLLING_STEM, suffix, output_dir, ts, use_timestamp, namer)
         b1_paths, b1_notes = generate_bass_acid(
             bpm=bpm,
             root_note=root_midi,
@@ -130,7 +180,7 @@ def generate_full_kit(
         idx += 1
 
         # 3. BassAcid Aggressive (Marie Vaunt style)
-        b2_out = resolve_output(BASS_AGGRESSIVE_STEM, suffix, output_dir, ts, use_timestamp)
+        b2_out = resolve_output(BASS_AGGRESSIVE_STEM, suffix, output_dir, ts, use_timestamp, namer)
         b2_paths, b2_notes = generate_bass_acid_aggressive(
             bpm=bpm,
             root_note=root_midi,
@@ -141,7 +191,7 @@ def generate_full_kit(
         idx += 1
 
         # 4. BassAcid Blade (16 notas, acid techno estilo Blade)
-        b3_out = resolve_output(BASS_BLADE_STEM, suffix, output_dir, ts, use_timestamp)
+        b3_out = resolve_output(BASS_BLADE_STEM, suffix, output_dir, ts, use_timestamp, namer)
         b3_paths, b3_notes = generate_bass_acid_blade(
             bpm=bpm,
             root_note=root_midi,
@@ -151,7 +201,7 @@ def generate_full_kit(
         idx += 1
 
         # 5. Acid Kick (Hard Techno dinámico según estilo)
-        k_out = resolve_output(kick_output_stem(kick_style, 4), suffix, output_dir, ts, use_timestamp)
+        k_out = resolve_output(kick_output_stem(kick_style, 4), suffix, output_dir, ts, use_timestamp, namer)
         k_paths, k_main, k_ghost = generate_acid_kick(
             bpm=bpm,
             note=36,
@@ -163,7 +213,7 @@ def generate_full_kit(
         idx += 1
 
         # 6. Acid Hi-Hats (Offbeat + Rolling)
-        h_out = resolve_output(HAT_STEM, suffix, output_dir, ts, use_timestamp)
+        h_out = resolve_output(HAT_STEM, suffix, output_dir, ts, use_timestamp, namer)
         h_paths, h_hits = generate_acid_hat(
             bpm=bpm,
             note=42,
@@ -174,7 +224,7 @@ def generate_full_kit(
 
         # 7. BassAcid Rush (KI/KI @ Elementenstraat 1:17:04 style)
         if include_rush:
-            r_out = resolve_output(rush_output_stem(rush_style), suffix, output_dir, ts, use_timestamp)
+            r_out = resolve_output(rush_output_stem(rush_style), suffix, output_dir, ts, use_timestamp, namer)
             r_paths, r_notes = generate_bass_acid_rush(
                 bpm=bpm,
                 root_note=root_midi,
@@ -189,7 +239,7 @@ def generate_full_kit(
         if include_artist and artist_style != "none":
             artist_keys = list(ARTIST_STYLES) if artist_style == "all" else [artist_style]
             for key in artist_keys:
-                a_out = resolve_output(artist_output_stem(key), suffix, output_dir, ts, use_timestamp)
+                a_out = resolve_output(artist_output_stem(key), suffix, output_dir, ts, use_timestamp, namer)
                 a_paths, a_notes = generate_bass_acid_artist(
                     style=key,
                     bpm=bpm,
@@ -198,6 +248,36 @@ def generate_full_kit(
                     output_path=a_out,
                 )
                 print(f"  [{idx}/{total_tracks}] {a_out.name} ({a_notes} notas - {ARTIST_STYLES[key]['artist']})")
+                idx += 1
+
+        # 9. Pads para ReplicantWave (acordes sostenidos)
+        if pad_style != "none":
+            pad_keys = list(PAD_STYLES) if pad_style == "all" else [pad_style]
+            for key in pad_keys:
+                p_out = resolve_output(pad_output_stem(key), suffix, output_dir, ts, use_timestamp, namer)
+                p_paths, p_notes = generate_pad_pattern(
+                    style=key,
+                    bpm=bpm,
+                    root_note=root_midi,
+                    total_bars=8,
+                    output_path=p_out,
+                )
+                print(f"  [{idx}/{total_tracks}] {p_out.name} ({p_notes} notas - Pad {PAD_STYLES[key]['preset']})")
+                idx += 1
+
+        # 10. Leads para ReplicantWave (línea monofónica)
+        if lead_style != "none":
+            lead_keys = list(LEAD_STYLES) if lead_style == "all" else [lead_style]
+            for key in lead_keys:
+                l_out = resolve_output(lead_output_stem(key), suffix, output_dir, ts, use_timestamp, namer)
+                l_paths, l_notes, _info = generate_lead_pattern(
+                    style=key,
+                    bpm=bpm,
+                    root_note=root_midi,
+                    total_bars=4,
+                    output_path=l_out,
+                )
+                print(f"  [{idx}/{total_tracks}] {l_out.name} ({l_notes} notas - Lead {LEAD_STYLES[key]['preset']})")
                 idx += 1
         print()
 
@@ -228,6 +308,16 @@ def main():
                         choices=list(ARTIST_STYLES.keys()) + ["all", "none"],
                         help="Estilo de artista Acid/Hard (default: dax_j) o 'all'/'none'")
     parser.add_argument("--no-artist", action="store_true", help="Omitir generación del patrón de artista")
+    parser.add_argument(
+        "--set-name", type=str, default=None,
+        help="Etiqueta del set en los nombres (default: derivada del artista, p. ej. DaxJ)",
+    )
+    parser.add_argument("--pad-style", type=str, default="none",
+                        choices=list(PAD_STYLES.keys()) + ["all", "none"],
+                        help="Pad para ReplicantWave (default: none, o 'all' para los 7)")
+    parser.add_argument("--lead-style", type=str, default="none",
+                        choices=list(LEAD_STYLES.keys()) + ["all", "none"],
+                        help="Lead para ReplicantWave (default: none, o 'all' para los 8)")
     parser.add_argument("--configure", action="store_true", help="Preguntar y configurar la carpeta de Bitwig Clips para el SO actual")
     parser.add_argument("--clips-dir", type=str, default=None, help="Especificar una ruta personalizada para los Clips de Bitwig")
 
@@ -254,6 +344,9 @@ def main():
         give_me_acid_style=args.give_me_acid_style,
         include_artist=(not args.no_artist),
         artist_style=args.artist_style,
+        pad_style=args.pad_style,
+        lead_style=args.lead_style,
+        set_name=args.set_name,
     )
 
 

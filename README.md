@@ -7,7 +7,10 @@ Cada script escribe el clip en dos sitios:
 1. **`output/`** (local).
 2. **Biblioteca de Bitwig** (`.../Library/Clips/Acid_Sequences/`), visible al instante en el navegador lateral (*Clips* → *Acid_Sequences*).
 
-El nombre sigue el formato `YYYYMMDDHHMM_<nombre>.mid`: **un archivo por script**. Si repites dentro del mismo minuto, se sobrescribe.
+El nombre depende de cómo generes:
+
+- **Scripts individuales**: `YYYYMMDDHHMM_<nombre>.mid`. Un archivo por script; si repites dentro del mismo minuto, se sobrescribe (útil para regenerar una toma).
+- **Kits (`generate_all.py` y GUI)**: `YYYYMMDDHHMM_<Set>_<NN>_<nombre>.mid`. La etiqueta `<Set>` y el correlativo `<NN>` hacen que dos kits del mismo minuto **nunca compartan archivo**.
 
 ---
 
@@ -21,10 +24,12 @@ El nombre sigue el formato `YYYYMMDDHHMM_<nombre>.mid`: **un archivo por script*
 | [`BassAcid_Blade.py`](BassAcid_Blade.py) | **Blade (16 notas)**: un compás con 16 semicorcheas sin huecos, al estilo del acid techno de *Blade* (1998) / New Order – "Confusion" (Pump Panel Reconstruction Mix). Acentos en los 4 pulsos, stabs de octava y quinta con slide, espiral ascendente final. |
 | [`BassAcid_Rush.py`](BassAcid_Rush.py) | **KI/KI @ Elementenstraat**: 4 variaciones (`rolling`, `melodic_hook`, `octave_screamer`, `climax_drop`), galopes de 16ths y rebotes de octava. |
 | [`BassAcid_Artists.py`](BassAcid_Artists.py) | **12 estilos de artistas Acid / Hard**: Dax J, Chris Liebing, 999999999, Sara Landry, I Hate Models, Amelie Lens, Charlotte de Witte, Boston 168, Reinier Zonneveld, T78, Hardfloor y Klangkuenstler. Cada estilo trae BPM y tónica sugeridos y un motor rítmico propio. |
+| [`pad_pattern.py`](pad_pattern.py) | **Pads para ReplicantWave**: 7 texturas de acordes sostenidos (`matrix_dark`, `synthetic_tears`, `neon_rain`, `corpo_cathedral`, `cryo_sleep`, `ghost_choir`, `braindance_memory`) con voicings, extensiones y voz interna. |
+| [`lead_pattern.py`](lead_pattern.py) | **Leads para ReplicantWave**: 8 líneas monofónicas (`neon_blade`, `sync_screamer`, `razor_lead`, `laser_katana`, `neon_samurai`, `combat_lead`, `void_screamer`, `extra_terra`) con slides, y export al secuenciador interno de 64 pasos. |
 | [`acid_kick_pattern.py`](acid_kick_pattern.py) | **Kick Hard Techno** de 4 compases: fraseo evolutivo, humanización, ghost/rumble y 6 estilos (ver abajo). |
 | [`acid_hat_pattern.py`](acid_hat_pattern.py) | **Hi-Hats Rave**: offbeats abiertos, galope de semicorcheas con swing y redobles en compases 2 y 4. |
-| [`generate_all.py`](generate_all.py) | **Generador maestro**: el kit completo de 8 clips de una sola vez (hasta 19 con `--artist-style all`). |
-| [`gui_generator.py`](gui_generator.py) | **GUI (tkinter)**: selector de estilo de bajo, selector de artista Acid/Hard con auto-ajuste de BPM/tónica, botones por patrón, kit completo y carpeta de Clips. |
+| [`generate_all.py`](generate_all.py) | **Generador maestro**: el kit completo de 8 clips de una sola vez (hasta 34 con artistas, pads y leads), con etiqueta de set y correlativo en los nombres. |
+| [`gui_generator.py`](gui_generator.py) | **GUI (tkinter)**: selectores de estilo de bajo, artista Acid/Hard, pad y lead con auto-ajuste de BPM/tónica, botones por patrón, kit completo y carpeta de Clips. |
 
 ---
 
@@ -80,6 +85,7 @@ flowchart LR
         direction TB
         bajos["Bajos 303<br/>BassAcid · Rush<br/>GiveMeAcid<br/>Artists · Blade<br/>+ Aggressive"]
         ritmo["Ritmo<br/>acid_kick_pattern<br/>acid_hat_pattern"]
+        synth["ReplicantWave<br/>pad_pattern<br/>lead_pattern"]
     end
 
     core["midi_core.py<br/>MidiSequence · MidiTrack<br/>resolve_same_pitch_overlaps"]
@@ -89,6 +95,8 @@ flowchart LR
     app --> motores
     bajos --> core
     ritmo --> core
+    synth --> core
+    synth --> seq["Export 64 pasos<br/>(fragmento Rust)"]
     core --> out[(".mid local +<br/>biblioteca Bitwig")]
 ```
 
@@ -115,7 +123,10 @@ python3 gui_generator.py
 python3 generate_all.py
 python3 generate_all.py --bpm 155 --root 50 --kick-style stutter --variations 3
 python3 generate_all.py --artist-style all --bpm 150 --root 45   # añade los 12 artistas
+python3 generate_all.py --pad-style all --lead-style all          # añade 7 pads + 8 leads
+python3 generate_all.py --pad-style matrix_dark --lead-style sync_screamer
 python3 generate_all.py --no-artist                              # solo el kit base de 7 clips
+python3 generate_all.py --artist-style dax_j --set-name DaxJ_145  # etiqueta de set a medida
 ```
 
 **Patrones individuales**
@@ -132,6 +143,12 @@ python3 BassAcid_Artists.py --style 999999999 --root G2 --bpm 150
 python3 BassAcid_Artists.py --style all                     # pack de 12 estilos
 python3 acid_kick_pattern.py --style hybrid --bars 4 --bpm 155
 python3 acid_hat_pattern.py --bpm 155 --note 42             # 42 = F#1 closed hat
+python3 pad_pattern.py --list                               # catálogo de pads
+python3 pad_pattern.py --style cryo_sleep --bars 8
+python3 pad_pattern.py --style all                          # pack de 7 pads
+python3 lead_pattern.py --list                              # catálogo de leads
+python3 lead_pattern.py --style sync_screamer --replicantwave
+python3 lead_pattern.py --style all                         # pack de 8 leads
 ```
 
 ### Estilos de artistas (`BassAcid_Artists.py`)
@@ -160,6 +177,69 @@ Motores rítmicos disponibles: `driving_dark`, `staccato_machine`, `industrial_m
 En el pack independiente (`--style all`) cada artista usa su BPM/tónica. Dentro de
 `generate_all.py`, el `--bpm` y `--root` globales mandan sobre todos los estilos del kit.
 
+### Pads y leads para ReplicantWave
+
+Los dos generadores están pensados para el sintetizador de `PROCESOS/ReplicantWave`
+(16 voces, presets en `src/presets/factory.rs`). Cada estilo indica el preset con el
+que se lleva mejor:
+
+**Pads** (`pad_pattern.py`) — acordes sostenidos de 8 compases, gate 1.0 (legato), crescendo
+opcional y una voz interna que entra a mitad de compás.
+
+| Clave | Preset | Voicing | BPM | Raíz |
+|---|---|---|---|---|
+| `matrix_dark` | Arasaka Matrix Pad | wide | 90 | C3 (48) |
+| `synthetic_tears` | Synthetic Tears Pad | close | 76 | A2 (45) |
+| `neon_rain` | Neon Rain Pad | stacked | 84 | D3 (50) |
+| `corpo_cathedral` | Corpo Cathedral | open_fifths | 60 | E3 (52) |
+| `cryo_sleep` | Cryo Sleep Pad | bass_octave | 66 | G2 (43) |
+| `ghost_choir` | Ghost Protocol Choir | stacked | 72 | F3 (53) |
+| `braindance_memory` | Braindance Memory | wide | 80 | Bb2 (46) |
+
+Voicings: `close` (fundamental + octava), `wide` (grave + resto una 8ª arriba), `stacked`
+(coral), `open_fifths` (sin tercera), `bass_octave` (con sub). Todas las voces son
+diatónicas de la menor natural: la voz interna se omite en los compases donde chocaría.
+
+**Leads** (`lead_pattern.py`) — línea monofónica de 4 compases con slides (gate > 1.0)
+y acentos por velocidad.
+
+| Clave | Preset | BPM | Raíz |
+|---|---|---|---|
+| `neon_blade` | Neon Blade 2049 | 100 | C4 (60) |
+| `sync_screamer` | Overclocked Sync Screamer | 140 | A3 (57) |
+| `razor_lead` | Nightside Razor Lead | 128 | G3 (55) |
+| `laser_katana` | Laser Katana | 150 | C4 (60) |
+| `neon_samurai` | Neon Samurai Lead | 104 | D4 (62) |
+| `combat_lead` | Cyberpunk 2077 Combat Lead | 132 | C4 (60) |
+| `void_screamer` | Void Screamer Lead | 96 | A3 (57) |
+| `extra_terra` | Extra Terra Cyber Lead | 128 | C4 (60) |
+
+**Export al secuenciador interno.** Con `--replicantwave`, el lead se traduce a los 64
+pasos del sintetizador y se escribe un fragmento Rust listo para pegar en
+`src/presets/factory.rs`:
+
+```bash
+python3 lead_pattern.py --style sync_screamer --replicantwave
+# -> output/...._Lead_ReplicantWave_Sync_screamer_ReplicantWaveSeq.txt
+```
+
+```rust
+// Overclocked Sync Screamer - exportado por lead_pattern.py
+// seq_length = 16, seq_rate = 3 (1/16), seq_swing = 0.0
+let seq = create_default_steps(&[
+    (  0, 104, true , false, false),
+    ( 12, 127, true , true , true ),
+    ...
+]);
+```
+
+El secuenciador es monofónico y su paso es un offset de −24..+24 semitonos, así que el
+export cuantiza a semicorcheas (o fusas si el motivo las usa), colapsa notas simultáneas
+y avisa de recortes. Los pads no se exportan: son acordes y el secuenciador toca una
+nota por paso, así que se usan como clip MIDI sobre los presets Pad.
+
+---
+
 ### Estilos de kick (`--kick-style` en el kit / `--style` individual)
 
 - `hybrid` *(default)* — evolución de 4 compases: base, síncopa, tensión máxima y redoble en fusas.
@@ -168,6 +248,32 @@ En el pack independiente (`--style all`) cada artista usa su BPM/tónica. Dentro
 - `stutter` — ráfagas de fusas (estilo Verknipt / Klangkuenstler).
 - `offbeat_push` — bombos en las corcheas a contratiempo.
 - `predrop_break` — compases 1-3 a tope y silencio en los 2 últimos tiempos del compás 4.
+
+---
+
+### Nombres de archivo y sets
+
+Los scripts individuales siguen con `YYYYMMDDHHMM_<nombre>.mid`. Los **kits** añaden
+etiqueta de set y correlativo:
+
+```
+202611031607_DaxJ_01_BassAcid_GiveMeAcid_Driving_lead.mid
+202611031607_DaxJ_02_BassAcid_Rolling_303.mid
+...
+202611031607_DaxJ_08_BassAcid_Artist_DaxJ.mid
+202611031607_999999999_01_BassAcid_GiveMeAcid_Driving_lead.mid   # otro artista, mismo minuto
+202611031607_DaxJ_09_BassAcid_GiveMeAcid_Driving_lead.mid        # mismo set otra vez: bloque 09-16
+```
+
+La etiqueta se deriva del artista (`--artist-style dax_j` → `DaxJ`), y se puede forzar con
+`--set-name`. El correlativo es del **set**, no del archivo: se reserva un bloque contiguo
+al vuelo y se salta cualquier índice ya ocupado, así que
+
+- dos artistas distintos pueden generar en el mismo minuto sin pisarse (espacios de nombres
+  separados por la etiqueta);
+- el mismo set repetido en el mismo minuto abre un bloque nuevo en lugar de sobrescribir;
+- si se agotan los 99 correlativos de ese minuto con esa etiqueta, el generador **falla con
+  un error explícito** en vez de reutilizar nombres.
 
 ---
 
@@ -212,12 +318,24 @@ Para cambiarla: botón **"Cambiar…"** en la GUI, `python3 generate_all.py --co
 - **Aleatoriedad**: los scripts de bajo (`BassAcid.py`, `BassAcid_Aggressive.py`, `BassAcid_Blade.py`, `BassAcid_Rush.py`, `BassAcid_GiveMeAcid.py`, `BassAcid_Artists.py`) generan una variación distinta en cada ejecución. Usa `--seed <n>` para reproducir una toma concreta (en `BassAcid_Artists.py`, el pack `--style all` deriva una semilla por estilo).
 - **Solapes de mismo pitch**: todos los generadores pasan por `resolve_same_pitch_overlaps()` de [`midi_core.py`](midi_core.py). Un gate de slide 303 (> 1.0) ya no puede hacer que el Note-Off de una nota silencie la siguiente del mismo tono.
 - **Duración de notas**: `MidiTrack.add_note()` fuerza duración mínima de 1 tick; la humanización nunca desplaza una nota por debajo del tick 0.
+- **Pads y leads**: `pad_pattern.py` y `lead_pattern.py` son deterministas salvo la velocidad (±3) y el micro-timing del lead (±2 ticks, desactivable con `--no-humanize`). Pasa `--seed` para congelar una toma. El export `--replicantwave` se calcula siempre sin humanización, sobre una sola frase, para que coincida con la rejilla del secuenciador.
 
 ---
 
 ## Cambios recientes
 
 El detalle completo está en [`CHANGELOG.md`](CHANGELOG.md). Resumen de la última entrega:
+
+- **Nuevo** [`pad_pattern.py`](pad_pattern.py) y [`lead_pattern.py`](lead_pattern.py): 7 pads y 8 leads
+  alineados con los presets Pad y Lead de ReplicantWave, más export del lead al secuenciador
+  interno de 64 pasos como fragmento Rust.
+- **Integrado** en `generate_all.py` (`--pad-style`, `--lead-style`) y en la GUI (selectores con
+  auto-ajuste de BPM/tónica y botones propios). El kit completo llega a 34 pistas.
+- **Corregido** el `add9` mayor sobre tónica menor y la voz interna que chocaba con los acordes
+  mayores: todas las voces de los pads son ahora diatómicas.
+- **Corregido** el export al secuenciador, que duplicaba pasos al incluir la humanización.
+
+Entrega anterior:
 
 - **Nuevo** [`BassAcid_Artists.py`](BassAcid_Artists.py): 12 estilos inspirados en Dax J, Chris Liebing,
   999999999, Sara Landry, I Hate Models, Amelie Lens, Charlotte de Witte, Boston 168,

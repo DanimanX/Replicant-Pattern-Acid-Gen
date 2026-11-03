@@ -24,6 +24,7 @@ from midi_core import (
     build_timestamped_filename,
     midi_to_note_name,
     note_name_to_midi,
+    KitNamer,
 )
 from BassAcid import generate_bass_acid, DEFAULT_OUTPUT_STEM as BASS_ROLLING_STEM
 from BassAcid_Aggressive import generate_bass_acid_aggressive, DEFAULT_OUTPUT_STEM as BASS_AGGRESSIVE_STEM
@@ -46,6 +47,16 @@ from BassAcid_Artists import (
     default_output_stem as artist_output_stem,
     ARTIST_STYLES,
 )
+from pad_pattern import (
+    generate_pad_pattern,
+    default_output_stem as pad_output_stem,
+    PAD_STYLES,
+)
+from lead_pattern import (
+    generate_lead_pattern,
+    default_output_stem as lead_output_stem,
+    LEAD_STYLES,
+)
 from acid_kick_pattern import generate_acid_kick, default_output_stem as kick_output_stem
 from acid_hat_pattern import generate_acid_hat, DEFAULT_OUTPUT_STEM as HAT_STEM
 
@@ -57,8 +68,8 @@ class AcidGeneratorGUI(tk.Tk):
         self.os_display = get_os_display_name(self.os_name)
 
         self.title(f"Bitwig Acid MIDI Generator [{self.os_display}] - by DanimanX")
-        self.geometry("760x900")
-        self.minsize(700, 820)
+        self.geometry("840x940")
+        self.minsize(820, 900)
         self.configure(bg="#1E1E1E")
 
         self.clips_dir_path = get_bitwig_library_dir()
@@ -249,6 +260,34 @@ class AcidGeneratorGUI(tk.Tk):
         self.artist_style_combo.grid(row=5, column=1, columnspan=3, sticky="w", padx=10, pady=4)
         self.artist_style_combo.bind("<<ComboboxSelected>>", self.on_artist_selected)
 
+        # Pad para ReplicantWave (acordes sostenidos)
+        tk.Label(params_frame, text="Pad (ReplicantWave):", bg="#282828", fg="#E0E0E0").grid(row=6, column=0, sticky="w", pady=4)
+        self.pad_style_var = tk.StringVar(value="none (no incluir)")
+        pad_choices = ["none (no incluir)"] + [self._pad_choice(k) for k in PAD_STYLES] + ["all (pack 7 pads)"]
+        pad_combo = ttk.Combobox(
+            params_frame,
+            textvariable=self.pad_style_var,
+            values=pad_choices,
+            width=38,
+            state="readonly"
+        )
+        pad_combo.grid(row=6, column=1, columnspan=3, sticky="w", padx=10, pady=4)
+        pad_combo.bind("<<ComboboxSelected>>", self.on_pad_selected)
+
+        # Lead para ReplicantWave (línea monofónica)
+        tk.Label(params_frame, text="Lead (ReplicantWave):", bg="#282828", fg="#E0E0E0").grid(row=7, column=0, sticky="w", pady=4)
+        self.lead_style_var = tk.StringVar(value="none (no incluir)")
+        lead_choices = ["none (no incluir)"] + [self._lead_choice(k) for k in LEAD_STYLES] + ["all (pack 8 leads)"]
+        lead_combo = ttk.Combobox(
+            params_frame,
+            textvariable=self.lead_style_var,
+            values=lead_choices,
+            width=38,
+            state="readonly"
+        )
+        lead_combo.grid(row=7, column=1, columnspan=3, sticky="w", padx=10, pady=4)
+        lead_combo.bind("<<ComboboxSelected>>", self.on_lead_selected)
+
         # 3. Botones Generadores Individuales
         gens_frame = tk.LabelFrame(
             main_frame,
@@ -327,6 +366,16 @@ class AcidGeneratorGUI(tk.Tk):
         a_btn.grid(row=8, column=0, sticky="ew", padx=4, pady=2)
         tk.Label(gens_frame, text="12 escuelas: Dax J, 999999999, I Hate Models, Klangkuenstler...", bg="#282828", fg="#AAAAAA").grid(row=8, column=1, sticky="w", padx=8)
 
+        # Pad para ReplicantWave
+        p_btn = tk.Button(gens_frame, text="▶ Pad (ReplicantWave)", **btn_style, command=self._safe(self.gen_pad, "Pad ReplicantWave"))
+        p_btn.grid(row=9, column=0, sticky="ew", padx=4, pady=2)
+        tk.Label(gens_frame, text="Acordes sostenidos para los presets Pad del sintetizador", bg="#282828", fg="#AAAAAA").grid(row=9, column=1, sticky="w", padx=8)
+
+        # Lead para ReplicantWave
+        l_btn = tk.Button(gens_frame, text="▶ Lead (ReplicantWave)", **btn_style, command=self._safe(self.gen_lead, "Lead ReplicantWave"))
+        l_btn.grid(row=10, column=0, sticky="ew", padx=4, pady=2)
+        tk.Label(gens_frame, text="Línea monofónica con slides para los presets Lead", bg="#282828", fg="#AAAAAA").grid(row=10, column=1, sticky="w", padx=8)
+
         gens_frame.grid_columnconfigure(0, weight=1)
 
         # 4. Botón Maestro y Explorador
@@ -402,6 +451,50 @@ class AcidGeneratorGUI(tk.Tk):
     def _artist_key(self) -> str:
         """Clave del estilo de artista seleccionado ('all' para el pack)."""
         return self.artist_style_var.get().split()[0].strip().lower()
+
+    def _pad_choice(self, key: str) -> str:
+        """Texto legible del selector de pads."""
+        cfg = PAD_STYLES[key]
+        return f"{key} - {cfg['preset']} ({cfg['bpm']:.0f} BPM)"
+
+    def _lead_choice(self, key: str) -> str:
+        """Texto legible del selector de leads."""
+        cfg = LEAD_STYLES[key]
+        return f"{key} - {cfg['preset']} ({cfg['bpm']:.0f} BPM)"
+
+    def _pad_key(self) -> str:
+        return self.pad_style_var.get().split()[0].strip().lower()
+
+    def _lead_key(self) -> str:
+        return self.lead_style_var.get().split()[0].strip().lower()
+
+    def on_pad_selected(self, event=None):
+        """Ajusta BPM y tónica al estilo de pad elegido."""
+        key = self._pad_key()
+        cfg = PAD_STYLES.get(key)
+        if cfg is None:
+            self.status_var.set("Pack de pads: 7 texturas con su BPM y tónica propios.")
+            return
+        self.bpm_var.set(f"{cfg['bpm']:.1f}")
+        self.root_var.set(f"{cfg['root']} ({midi_to_note_name(cfg['root'])})")
+        self.status_var.set(
+            f"Pad '{cfg['preset']}' seleccionado: {cfg['bpm']:.0f} BPM | "
+            f"Tónica {midi_to_note_name(cfg['root'])} | Voicing {cfg['voicing']}"
+        )
+
+    def on_lead_selected(self, event=None):
+        """Ajusta BPM y tónica al estilo de lead elegido."""
+        key = self._lead_key()
+        cfg = LEAD_STYLES.get(key)
+        if cfg is None:
+            self.status_var.set("Pack de leads: 8 líneas con su BPM y tónica propios.")
+            return
+        self.bpm_var.set(f"{cfg['bpm']:.1f}")
+        self.root_var.set(f"{cfg['root']} ({midi_to_note_name(cfg['root'])})")
+        self.status_var.set(
+            f"Lead '{cfg['preset']}' seleccionado: {cfg['bpm']:.0f} BPM | "
+            f"Tónica {midi_to_note_name(cfg['root'])}"
+        )
 
     def on_artist_selected(self, event=None):
         """Ajusta BPM y tónica sugeridos al elegir un artista."""
@@ -561,21 +654,77 @@ class AcidGeneratorGUI(tk.Tk):
                 f"OK: Generado '{out.name}' ({notes} notas - {ARTIST_STYLES[key]['artist']})"
             )
 
+    def gen_pad(self):
+        """Genera el pad seleccionado o el pack de 7 texturas."""
+        bpm, root_midi, _, _, _, _ = self.get_params()
+        out_dir = SCRIPT_DIR / "output"
+        key = self._pad_key()
+
+        if key == "all":
+            for k in PAD_STYLES:
+                out = build_timestamped_filename(pad_output_stem(k), directory=out_dir)
+                generate_pad_pattern(style=k, bpm=None, root_note=None, output_path=out)
+            self.status_var.set("OK: ¡Pack de 7 pads para ReplicantWave generado con su BPM y tónica propios!")
+            return
+
+        out = build_timestamped_filename(pad_output_stem(key), directory=out_dir)
+        paths, notes = generate_pad_pattern(
+            style=key, bpm=bpm, root_note=root_midi, output_path=out
+        )
+        self.status_var.set(
+            f"OK: Generado '{out.name}' ({notes} notas - Pad {PAD_STYLES[key]['preset']})"
+        )
+
+    def gen_lead(self):
+        """Genera el lead seleccionado o el pack de 8 líneas."""
+        bpm, root_midi, _, _, _, _ = self.get_params()
+        out_dir = SCRIPT_DIR / "output"
+        key = self._lead_key()
+
+        if key == "all":
+            for k in LEAD_STYLES:
+                out = build_timestamped_filename(lead_output_stem(k), directory=out_dir)
+                generate_lead_pattern(style=k, bpm=None, root_note=None, output_path=out)
+            self.status_var.set("OK: ¡Pack de 8 leads para ReplicantWave generado con su BPM y tónica propios!")
+            return
+
+        out = build_timestamped_filename(lead_output_stem(key), directory=out_dir)
+        paths, notes, _info = generate_lead_pattern(
+            style=key, bpm=bpm, root_note=root_midi, output_path=out
+        )
+        self.status_var.set(
+            f"OK: Generado '{out.name}' ({notes} notas - Lead {LEAD_STYLES[key]['preset']})"
+        )
+
+    def _set_tag(self) -> str:
+        """Etiqueta del set para los nombres del kit: artista, pad o lead seleccionado."""
+        artist_key = self._artist_key()
+        if artist_key not in ("all", "none") and artist_key in ARTIST_STYLES:
+            return ARTIST_STYLES[artist_key]["stem"]
+        pad_key = self._pad_key()
+        if pad_key not in ("all", "none") and pad_key in PAD_STYLES:
+            return PAD_STYLES[pad_key]["stem"]
+        lead_key = self._lead_key()
+        if lead_key not in ("all", "none") and lead_key in LEAD_STYLES:
+            return LEAD_STYLES[lead_key]["stem"]
+        return "Kit"
+
     def gen_all(self):
         bpm, root_midi, kick_style, rush_style, gma_style, _ = self.get_params()
         out_dir = SCRIPT_DIR / "output"
         ts = get_timestamp_prefix()
+        namer = KitNamer(directory=out_dir, tag=self._set_tag(), timestamp=ts)
 
         active_gma = "driving_lead" if gma_style == "all" else gma_style
         active_rush = "rolling" if rush_style == "all" else rush_style
 
-        out_gma = build_timestamped_filename(give_me_acid_output_stem(active_gma), directory=out_dir, timestamp=ts)
-        out1 = build_timestamped_filename(BASS_ROLLING_STEM, directory=out_dir, timestamp=ts)
-        out2 = build_timestamped_filename(BASS_AGGRESSIVE_STEM, directory=out_dir, timestamp=ts)
-        out3 = build_timestamped_filename(BASS_BLADE_STEM, directory=out_dir, timestamp=ts)
-        out4 = build_timestamped_filename(kick_output_stem(kick_style, 4), directory=out_dir, timestamp=ts)
-        out5 = build_timestamped_filename(HAT_STEM, directory=out_dir, timestamp=ts)
-        out6 = build_timestamped_filename(rush_output_stem(active_rush), directory=out_dir, timestamp=ts)
+        out_gma = namer.path_for(give_me_acid_output_stem(active_gma))
+        out1 = namer.path_for(BASS_ROLLING_STEM)
+        out2 = namer.path_for(BASS_AGGRESSIVE_STEM)
+        out3 = namer.path_for(BASS_BLADE_STEM)
+        out4 = namer.path_for(kick_output_stem(kick_style, 4))
+        out5 = namer.path_for(HAT_STEM)
+        out6 = namer.path_for(rush_output_stem(active_rush))
 
         generate_bass_acid_give_me_acid(bpm=bpm, root_note=root_midi, style=active_gma, output_path=out_gma)
         generate_bass_acid(bpm=bpm, root_note=root_midi, output_path=out1)
@@ -588,15 +737,43 @@ class AcidGeneratorGUI(tk.Tk):
         artist_key = self._artist_key()
         if artist_key == "all":
             for k in ARTIST_STYLES:
-                outa = build_timestamped_filename(artist_output_stem(k), directory=out_dir, timestamp=ts)
-                generate_bass_acid_artist(style=k, bpm=bpm, root_note=root_midi, output_path=outa)
+                generate_bass_acid_artist(
+                    style=k, bpm=bpm, root_note=root_midi,
+                    output_path=namer.path_for(artist_output_stem(k)),
+                )
         else:
-            outa = build_timestamped_filename(artist_output_stem(artist_key), directory=out_dir, timestamp=ts)
-            generate_bass_acid_artist(style=artist_key, bpm=bpm, root_note=root_midi, output_path=outa)
+            generate_bass_acid_artist(
+                style=artist_key, bpm=bpm, root_note=root_midi,
+                output_path=namer.path_for(artist_output_stem(artist_key)),
+            )
 
         artist_total = len(ARTIST_STYLES) if artist_key == "all" else 1
+        pad_key = self._pad_key()
+        pad_total = 0
+        if pad_key != "none":
+            pad_keys = list(PAD_STYLES) if pad_key == "all" else [pad_key]
+            for k in pad_keys:
+                generate_pad_pattern(
+                    style=k, bpm=bpm, root_note=root_midi,
+                    output_path=namer.path_for(pad_output_stem(k)),
+                )
+            pad_total = len(pad_keys)
+
+        lead_key = self._lead_key()
+        lead_total = 0
+        if lead_key != "none":
+            lead_keys = list(LEAD_STYLES) if lead_key == "all" else [lead_key]
+            for k in lead_keys:
+                generate_lead_pattern(
+                    style=k, bpm=bpm, root_note=root_midi,
+                    output_path=namer.path_for(lead_output_stem(k)),
+                )
+            lead_total = len(lead_keys)
+
+        total = 7 + artist_total + pad_total + lead_total
         self.status_var.set(
-            f"OK: ¡Kit completo ({7 + artist_total} pistas con artistas Acid/Hard) generado con prefijo {ts}!"
+            f"OK: ¡Kit completo de {total} pistas generado — set '{namer.tag}', "
+            f"{namer.count} clips ({ts.rstrip('_')})!"
         )
 
     def open_bitwig_folder(self):

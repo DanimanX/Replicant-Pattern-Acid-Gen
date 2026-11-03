@@ -212,17 +212,39 @@ def get_timestamp_prefix() -> str:
     return datetime.now().strftime("%Y%m%d%H%M_")
 
 
+def sanitize_tag(tag: Optional[str]) -> str:
+    """
+    Normaliza una etiqueta de set para usarla en un nombre de archivo.
+
+    Solo se permiten letras, dígitos, guion y guion bajo; todo lo demás se descarta.
+    Devuelve cadena vacía si no queda nada utilizable.
+    """
+    if not tag:
+        return ""
+    limpio = "".join(
+        ch for ch in str(tag).strip().replace(" ", "-")
+        if ch.isalnum() or ch in ("-", "_")
+    )
+    return limpio[:24]
+
+
 def build_timestamped_filename(
     base_name: str,
     directory: Optional[Union[str, Path]] = None,
-    timestamp: Optional[str] = None
+    timestamp: Optional[str] = None,
+    tag: Optional[str] = None,
+    index: Optional[int] = None,
 ) -> Path:
     """
     Construye la ruta de salida con el formato `YYYYMMDDHHMM_<nombre>.mid`.
 
-    Un script produce UN único archivo por ejecución: si ya existe un archivo con ese mismo
-    timestamp, se sobrescribe. No se añaden sufijos (_1, _2, ...) porque romperían el formato
-    de nombre fecha + nombre del fichero generado.
+    Sin `tag` ni `index` mantiene el comportamiento histórico de los scripts
+    individuales: un archivo por script, que se sobrescribe si repites dentro del
+    mismo minuto.
+
+    Con `tag` (nombre de set/artista) e `index` (correlativo) el nombre pasa a ser
+    `YYYYMMDDHHMM_<Tag>_<NN>_<nombre>.mid`, que es lo que usa el generador de kits
+    para que dos sets del mismo minuto no compartan archivos.
     """
     if timestamp is None:
         timestamp = get_timestamp_prefix()
@@ -233,7 +255,87 @@ def build_timestamped_filename(
     dir_path = Path(directory) if directory else Path(".")
     dir_path.mkdir(parents=True, exist_ok=True)
 
+    prefix = sanitize_tag(tag)
+    if prefix:
+        if index is not None:
+            return dir_path / f"{timestamp}{prefix}_{int(index):02d}_{clean_name}"
+        return dir_path / f"{timestamp}{prefix}_{clean_name}"
+
     return dir_path / f"{timestamp}{clean_name}"
+
+
+class KitNamer:
+    """
+    Reserva rutas únicas para los clips de un set (kit completo).
+
+    El mecanismo, no la disciplina, es lo que garantiza que no se pisen: cada nombre
+    solicitado recibe un correlativo que se incrementa hasta encontrar una ruta libre
+    en disco. Dos sets del mismo artista en el mismo minuto producen bloques
+    consecutivos (01-08, 09-16) en lugar de sobrescribirse; dos sets de artistas
+    distintos van en espacios de nombres separados por la etiqueta.
+    """
+
+    MAX_INDEX = 99
+
+    def __init__(
+        self,
+        directory: Optional[Union[str, Path]] = None,
+        tag: Optional[str] = None,
+        timestamp: Optional[str] = None,
+    ):
+        self.directory = Path(directory) if directory else Path(".")
+        self.tag = sanitize_tag(tag)
+        self.timestamp = timestamp or get_timestamp_prefix()
+        if not self.timestamp.endswith("_"):
+            self.timestamp += "_"
+        self._next_index = 1
+        self.reserved: List[Path] = []
+
+    def path_for(self, base_name: str) -> Path:
+        """
+        Devuelve la siguiente ruta libre para `base_name` y la reserva.
+
+        El correlativo es del SET, no del archivo: un índice se considera ocupado si
+        ya existe cualquier clip con ese índice dentro de la misma etiqueta y minuto.
+        Así un segundo kit del mismo set arranca en un bloque nuevo (09-16) en lugar
+        de reutilizar los índices 02-08 que ya usan otros clips del primer kit.
+        """
+        clean_name = base_name if base_name.endswith(".mid") else f"{base_name}.mid"
+        self.directory.mkdir(parents=True, exist_ok=True)
+
+        index = self._next_index
+        while index <= self.MAX_INDEX:
+            if not self._index_taken(index):
+                candidate = build_timestamped_filename(
+                    clean_name,
+                    directory=self.directory,
+                    timestamp=self.timestamp,
+                    tag=self.tag or "kit",
+                    index=index,
+                )
+                self._next_index = index + 1
+                self.reserved.append(candidate)
+                return candidate
+            index += 1
+
+        raise RuntimeError(
+            f"Sin correlativos libres ({self.MAX_INDEX}) para '{clean_name}' "
+            f"con la etiqueta '{self.tag or 'kit'}' en este minuto. "
+            "Usa otra etiqueta con --set-name."
+        )
+
+    def _index_taken(self, index: int) -> bool:
+        """True si el índice ya está usado por otro clip del mismo set y minuto."""
+        tag = self.tag or "kit"
+        prefix = f"{self.timestamp}{tag}_{index:02d}_"
+        if any(p.name.startswith(prefix) for p in self.reserved):
+            return True
+        return any(self.directory.glob(f"{prefix}*.mid"))
+
+    @property
+    def count(self) -> int:
+        return len(self.reserved)
+
 
 
 def resolve_same_pitch_overlaps(notes: List[dict], min_duration: int = 1) -> List[dict]:

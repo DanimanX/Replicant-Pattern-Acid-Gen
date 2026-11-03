@@ -158,3 +158,5 @@ Bitwig/
 
 # Generated MIDI outputs
 output/*.mid
+# Secuenciador exportado para ReplicantWave (fragmentos Rust generados)
+output/*.txt
