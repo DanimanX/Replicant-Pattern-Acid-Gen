@@ -38,6 +38,11 @@ from BassAcid_GiveMeAcid import (
     default_output_stem as give_me_acid_output_stem,
     DEFAULT_OUTPUT_STEM as BASS_GIVE_ME_ACID_STEM
 )
+from BassAcid_Artists import (
+    generate_bass_acid_artist,
+    default_output_stem as artist_output_stem,
+    ARTIST_STYLES,
+)
 from acid_kick_pattern import generate_acid_kick, default_output_stem as kick_output_stem
 from acid_hat_pattern import generate_acid_hat, DEFAULT_OUTPUT_STEM as HAT_STEM
 
@@ -63,7 +68,9 @@ def generate_full_kit(
     include_rush: bool = True,
     rush_style: str = "rolling",
     include_give_me_acid: bool = True,
-    give_me_acid_style: str = "driving_lead"
+    give_me_acid_style: str = "driving_lead",
+    include_artist: bool = True,
+    artist_style: str = "dax_j"
 ):
     output_dir = SCRIPT_DIR / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -75,7 +82,11 @@ def generate_full_kit(
     os_name = get_current_os()
     os_display = get_os_display_name(os_name)
 
-    total_tracks = 5 + (1 if include_rush else 0) + (1 if include_give_me_acid else 0)
+    artist_count = 0
+    if include_artist and artist_style != "none":
+        artist_count = len(ARTIST_STYLES) if artist_style == "all" else 1
+
+    total_tracks = 5 + (1 if include_rush else 0) + (1 if include_give_me_acid else 0) + artist_count
 
     print("=" * 68)
     print("   GENERADOR ACID TECHNO MIDI PARA BITWIG STUDIO")
@@ -171,9 +182,24 @@ def generate_full_kit(
                 total_bars=4,
                 output_path=r_out
             )
-            print(f"  [{idx}/{total_tracks}] {r_out.name} ({r_notes} notas - Estilo {rush_style})\n")
-        else:
-            print()
+            print(f"  [{idx}/{total_tracks}] {r_out.name} ({r_notes} notas - Estilo {rush_style})")
+            idx += 1
+
+        # 8. BassAcid Artists (estilos inspirados en artistas Acid / Hard)
+        if include_artist and artist_style != "none":
+            artist_keys = list(ARTIST_STYLES) if artist_style == "all" else [artist_style]
+            for key in artist_keys:
+                a_out = resolve_output(artist_output_stem(key), suffix, output_dir, ts, use_timestamp)
+                a_paths, a_notes = generate_bass_acid_artist(
+                    style=key,
+                    bpm=bpm,
+                    root_note=root_midi,
+                    total_bars=4,
+                    output_path=a_out,
+                )
+                print(f"  [{idx}/{total_tracks}] {a_out.name} ({a_notes} notas - {ARTIST_STYLES[key]['artist']})")
+                idx += 1
+        print()
 
     print("[COMPLETADO] Todos los clips MIDI están disponibles:")
     print(f"  1. En Bitwig Studio: Abre el navegador lateral -> 'My Library' / 'Clips' -> 'Acid_Sequences'")
@@ -198,6 +224,10 @@ def main():
                         choices=["rolling", "melodic_hook", "octave_screamer", "climax_drop"],
                         help="Estilo para BassAcid Rush (KI/KI 1:17:04): rolling, melodic_hook, octave_screamer, climax_drop")
     parser.add_argument("--no-rush", action="store_true", help="Omitir generación del patrón BassAcid Rush")
+    parser.add_argument("--artist-style", type=str, default="dax_j",
+                        choices=list(ARTIST_STYLES.keys()) + ["all", "none"],
+                        help="Estilo de artista Acid/Hard (default: dax_j) o 'all'/'none'")
+    parser.add_argument("--no-artist", action="store_true", help="Omitir generación del patrón de artista")
     parser.add_argument("--configure", action="store_true", help="Preguntar y configurar la carpeta de Bitwig Clips para el SO actual")
     parser.add_argument("--clips-dir", type=str, default=None, help="Especificar una ruta personalizada para los Clips de Bitwig")
 
@@ -221,7 +251,9 @@ def main():
         include_rush=(not args.no_rush),
         rush_style=args.rush_style,
         include_give_me_acid=(not args.no_give_me_acid),
-        give_me_acid_style=args.give_me_acid_style
+        give_me_acid_style=args.give_me_acid_style,
+        include_artist=(not args.no_artist),
+        artist_style=args.artist_style,
     )
 
 

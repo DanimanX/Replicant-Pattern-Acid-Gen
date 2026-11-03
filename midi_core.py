@@ -236,6 +236,55 @@ def build_timestamped_filename(
     return dir_path / f"{timestamp}{clean_name}"
 
 
+def resolve_same_pitch_overlaps(notes: List[dict], min_duration: int = 1) -> List[dict]:
+    """
+    Corrige solapes entre notas del MISMO pitch (mutándolas in-place).
+
+    Un gate de slide 303 (> 1.0) puede solapar la nota siguiente. Si ambas tienen el mismo
+    pitch, el Note-Off de la primera llega después del Note-On de la segunda y la silencia.
+    Aquí se acorta la nota anterior hasta el ataque de la siguiente.
+
+    `notes` es una lista de dicts con al menos 'tick', 'dur' y 'note'.
+    """
+    notes.sort(key=lambda n: (n["tick"], n["note"]))
+
+    # La humanización puede colapsar dos eventos en el mismo tick. Dos Note-On del mismo
+    # pitch en el mismo tick son ambiguos (un solo Note-Off apagaría ambos): se conserva
+    # el más fuerte / largo.
+    unique: List[dict] = []
+    for n in notes:
+        if unique and unique[-1]["tick"] == n["tick"] and unique[-1]["note"] == n["note"]:
+            prev = unique[-1]
+            if (n["vel"], n["dur"]) > (prev["vel"], prev["dur"]):
+                unique[-1] = n
+            continue
+        unique.append(n)
+    notes[:] = unique
+
+    for i, current in enumerate(notes):
+        end = current["tick"] + current["dur"]
+        for later in notes[i + 1:]:
+            if later["tick"] >= end:
+                break
+            if later["note"] == current["note"]:
+                current["dur"] = max(min_duration, later["tick"] - current["tick"])
+                break
+    return notes
+
+
+def add_notes_to_track(track: "MidiTrack", notes: List[dict], channel: int = 0) -> int:
+    """Escribe notas (dicts con 'tick', 'dur', 'note' y 'vel') en una pista."""
+    for n in notes:
+        track.add_note(
+            tick=n["tick"],
+            duration_ticks=n["dur"],
+            note=n["note"],
+            velocity=n["vel"],
+            channel=channel,
+        )
+    return len(notes)
+
+
 def encode_vlq(value: int) -> bytes:
     """Codifica un entero a Variable-Length Quantity (VLQ) del estándar MIDI."""
     buf = bytearray()
@@ -246,6 +295,13 @@ def encode_vlq(value: int) -> bytes:
         value >>= 7
     buf.reverse()
     return bytes(buf)
+
+
+def midi_to_note_name(note: int) -> str:
+    """Convierte un número MIDI a notación científica (C4 = 60): 50 -> 'D3'."""
+    names = ("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+    note = max(0, min(127, int(note)))
+    return f"{names[note % 12]}{note // 12 - 1}"
 
 
 def note_name_to_midi(val: Union[str, int]) -> int:
@@ -312,6 +368,8 @@ class MidiTrack:
     def add_note(self, tick: int, duration_ticks: int, note: int, velocity: int, channel: int = 0):
         """Inserta un par Note-On y Note-Off."""
         ch = channel & 0x0F
+        tick = max(0, int(tick))
+        duration_ticks = max(1, int(duration_ticks))
         note = max(0, min(127, int(note)))
         velocity = max(1, min(127, int(velocity)))
 
@@ -374,6 +432,7 @@ class MidiSequence:
         saved_paths = [path]
 
         if copy_to_bitwig:
+            target_dir = None
             try:
                 target_dir = Path(custom_bitwig_dir).expanduser().resolve() if custom_bitwig_dir else get_bitwig_library_dir()
                 target_dir.mkdir(parents=True, exist_ok=True)

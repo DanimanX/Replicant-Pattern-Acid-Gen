@@ -23,6 +23,8 @@ from midi_core import (
     TICKS_PER_BAR,
     note_name_to_midi,
     build_timestamped_filename,
+    resolve_same_pitch_overlaps,
+    add_notes_to_track,
 )
 
 # Nombre canónico de salida (sin timestamp). Un script = un archivo con este nombre.
@@ -82,7 +84,7 @@ def generate_bass_acid(
             else:
                 base_riff.append({"type": "off"})
 
-    notes_placed = 0
+    notes = []
 
     # Renderizar los compases con evolución musical
     for bar in range(total_bars):
@@ -109,14 +111,16 @@ def generate_bass_acid(
                 gate = item.get("gate_ratio", 0.80)
                 duration = int(TICKS_PER_16TH * gate)
 
-                track.add_note(
-                    tick=step_tick,
-                    duration_ticks=duration,
-                    note=note_num,
-                    velocity=vel,
-                    channel=0
-                )
-                notes_placed += 1
+                notes.append({
+                    "tick": step_tick,
+                    "dur": max(1, duration),
+                    "note": note_num,
+                    "vel": vel,
+                })
+
+    # Un slide (gate > 1.0) no puede solapar otra nota del mismo pitch.
+    resolve_same_pitch_overlaps(notes)
+    notes_placed = add_notes_to_track(track, notes)
 
     if output_path is None:
         output_dir = SCRIPT_DIR / "output"

@@ -22,6 +22,8 @@ from midi_core import (
     open_folder,
     get_timestamp_prefix,
     build_timestamped_filename,
+    midi_to_note_name,
+    note_name_to_midi,
 )
 from BassAcid import generate_bass_acid, DEFAULT_OUTPUT_STEM as BASS_ROLLING_STEM
 from BassAcid_Aggressive import generate_bass_acid_aggressive, DEFAULT_OUTPUT_STEM as BASS_AGGRESSIVE_STEM
@@ -39,6 +41,11 @@ from BassAcid_GiveMeAcid import (
     default_output_stem as give_me_acid_output_stem,
     DEFAULT_OUTPUT_STEM as BASS_GIVE_ME_ACID_STEM,
 )
+from BassAcid_Artists import (
+    generate_bass_acid_artist,
+    default_output_stem as artist_output_stem,
+    ARTIST_STYLES,
+)
 from acid_kick_pattern import generate_acid_kick, default_output_stem as kick_output_stem
 from acid_hat_pattern import generate_acid_hat, DEFAULT_OUTPUT_STEM as HAT_STEM
 
@@ -50,8 +57,8 @@ class AcidGeneratorGUI(tk.Tk):
         self.os_display = get_os_display_name(self.os_name)
 
         self.title(f"Bitwig Acid MIDI Generator [{self.os_display}] - by DanimanX")
-        self.geometry("720x780")
-        self.minsize(680, 720)
+        self.geometry("760x900")
+        self.minsize(700, 820)
         self.configure(bg="#1E1E1E")
 
         self.clips_dir_path = get_bitwig_library_dir()
@@ -168,7 +175,7 @@ class AcidGeneratorGUI(tk.Tk):
                 "43 (G2)"
             ],
             width=26,
-            state="readonly"
+            state="normal"
         )
         self.root_combo.grid(row=1, column=3, sticky="w", padx=10, pady=4)
 
@@ -226,6 +233,21 @@ class AcidGeneratorGUI(tk.Tk):
             state="readonly"
         )
         kick_style_combo.grid(row=4, column=1, columnspan=3, sticky="w", padx=10, pady=4)
+
+        # Estilo de artista Acid / Hard (12 escuelas + pack)
+        tk.Label(params_frame, text="Artista Acid / Hard:", bg="#282828", fg="#E0E0E0").grid(row=5, column=0, sticky="w", pady=4)
+        self.artist_style_var = tk.StringVar(value=self._artist_choice("dax_j"))
+        artist_choices = [self._artist_choice(k) for k in ARTIST_STYLES]
+        artist_choices.append("all (pack 12 estilos)")
+        self.artist_style_combo = ttk.Combobox(
+            params_frame,
+            textvariable=self.artist_style_var,
+            values=artist_choices,
+            width=38,
+            state="readonly"
+        )
+        self.artist_style_combo.grid(row=5, column=1, columnspan=3, sticky="w", padx=10, pady=4)
+        self.artist_style_combo.bind("<<ComboboxSelected>>", self.on_artist_selected)
 
         # 3. Botones Generadores Individuales
         gens_frame = tk.LabelFrame(
@@ -300,6 +322,11 @@ class AcidGeneratorGUI(tk.Tk):
         h_btn.grid(row=7, column=0, sticky="ew", padx=4, pady=2)
         tk.Label(gens_frame, text="Contratiempos abiertos + galope semicorcheas", bg="#282828", fg="#AAAAAA").grid(row=7, column=1, sticky="w", padx=8)
 
+        # Bass Acid Artists (estilos inspirados en artistas Acid / Hard)
+        a_btn = tk.Button(gens_frame, text="▶ BassAcid Artist (estilo seleccionado)", **btn_style, command=self._safe(self.gen_bass_artist, "BassAcid Artist"))
+        a_btn.grid(row=8, column=0, sticky="ew", padx=4, pady=2)
+        tk.Label(gens_frame, text="12 escuelas: Dax J, 999999999, I Hate Models, Klangkuenstler...", bg="#282828", fg="#AAAAAA").grid(row=8, column=1, sticky="w", padx=8)
+
         gens_frame.grid_columnconfigure(0, weight=1)
 
         # 4. Botón Maestro y Explorador
@@ -367,6 +394,29 @@ class AcidGeneratorGUI(tk.Tk):
             self.root_var.set("50 (D3 / Re)")
             self.status_var.set("Estilo 'Blade' seleccionado: Tempo ajustado a 155 BPM | Tónica D3")
 
+    def _artist_choice(self, key: str) -> str:
+        """Texto legible del selector de artistas."""
+        cfg = ARTIST_STYLES[key]
+        return f"{key} - {cfg['artist']} ({cfg['label']} - {cfg['bpm']:.0f} BPM)"
+
+    def _artist_key(self) -> str:
+        """Clave del estilo de artista seleccionado ('all' para el pack)."""
+        return self.artist_style_var.get().split()[0].strip().lower()
+
+    def on_artist_selected(self, event=None):
+        """Ajusta BPM y tónica sugeridos al elegir un artista."""
+        key = self._artist_key()
+        cfg = ARTIST_STYLES.get(key)
+        if cfg is None:
+            self.status_var.set("Pack de artistas: se generarán los 12 estilos con su BPM y tónica propios.")
+            return
+        self.bpm_var.set(f"{cfg['bpm']:.1f}")
+        self.root_var.set(f"{cfg['root']} ({midi_to_note_name(cfg['root'])})")
+        self.status_var.set(
+            f"Artista '{cfg['artist']}' seleccionado: {cfg['bpm']:.0f} BPM | "
+            f"Tónica {midi_to_note_name(cfg['root'])} ({cfg['root']})"
+        )
+
     def choose_clips_dir(self):
         """Permite al usuario seleccionar interactivamente la carpeta de clips de Bitwig."""
         initial_dir = str(self.clips_dir_path.parent if self.clips_dir_path.exists() else Path.home())
@@ -402,7 +452,10 @@ class AcidGeneratorGUI(tk.Tk):
         try:
             root_midi = int(root_str)
         except ValueError:
-            root_midi = 46
+            try:
+                root_midi = note_name_to_midi(root_str)
+            except ValueError:
+                root_midi = 46
 
         kick_style = self.kick_style_var.get().split()[0].lower()
         rush_style = self.rush_style_var.get().split()[0].lower()
@@ -485,6 +538,29 @@ class AcidGeneratorGUI(tk.Tk):
             paths, notes = generate_bass_acid_rush(bpm=bpm, root_note=root_midi, style=rush_style, output_path=out)
             self.status_var.set(f"OK: Generado Rush '{out.name}' ({notes} notas - Estilo {rush_style})")
 
+    def gen_bass_artist(self):
+        """Genera el estilo de artista seleccionado o el pack completo de 12."""
+        bpm, root_midi, _, _, _, _ = self.get_params()
+        key = self._artist_key()
+        out_dir = SCRIPT_DIR / "output"
+
+        if key == "all":
+            for k in ARTIST_STYLES:
+                out = build_timestamped_filename(artist_output_stem(k), directory=out_dir)
+                generate_bass_acid_artist(style=k, bpm=None, root_note=None, output_path=out)
+            self.status_var.set("OK: ¡Pack de 12 artistas Acid/Hard generado con su BPM y tónica propios!")
+        else:
+            out = build_timestamped_filename(artist_output_stem(key), directory=out_dir)
+            paths, notes = generate_bass_acid_artist(
+                style=key,
+                bpm=bpm,
+                root_note=root_midi,
+                output_path=out,
+            )
+            self.status_var.set(
+                f"OK: Generado '{out.name}' ({notes} notas - {ARTIST_STYLES[key]['artist']})"
+            )
+
     def gen_all(self):
         bpm, root_midi, kick_style, rush_style, gma_style, _ = self.get_params()
         out_dir = SCRIPT_DIR / "output"
@@ -509,7 +585,19 @@ class AcidGeneratorGUI(tk.Tk):
         generate_acid_hat(bpm=bpm, note=42, output_path=out5)
         generate_bass_acid_rush(bpm=bpm, root_note=root_midi, style=active_rush, output_path=out6)
 
-        self.status_var.set(f"OK: ¡Kit completo (7 pistas con Give Me Acid y Rush) generado con prefijo {ts}!")
+        artist_key = self._artist_key()
+        if artist_key == "all":
+            for k in ARTIST_STYLES:
+                outa = build_timestamped_filename(artist_output_stem(k), directory=out_dir, timestamp=ts)
+                generate_bass_acid_artist(style=k, bpm=bpm, root_note=root_midi, output_path=outa)
+        else:
+            outa = build_timestamped_filename(artist_output_stem(artist_key), directory=out_dir, timestamp=ts)
+            generate_bass_acid_artist(style=artist_key, bpm=bpm, root_note=root_midi, output_path=outa)
+
+        artist_total = len(ARTIST_STYLES) if artist_key == "all" else 1
+        self.status_var.set(
+            f"OK: ¡Kit completo ({7 + artist_total} pistas con artistas Acid/Hard) generado con prefijo {ts}!"
+        )
 
     def open_bitwig_folder(self):
         try:
