@@ -385,14 +385,14 @@ def generate_lead_pattern(
     total_bars: int = 4,
     seed: int = None,
     humanize: bool = True,
-    export_replicantwave: bool = False,
+    export_replicantwave: bool = True,
     output_path: Path = None,
     seq_output_path: Path = None,
 ) -> Tuple[List[Path], int, Optional[Dict[str, Any]]]:
     """
-    Genera un patrón de lead y, opcionalmente, su export al secuenciador interno.
+    Genera un patrón de lead y, por defecto, su export al secuenciador interno de ReplicantWave.
 
-    Devuelve (rutas del .mid, número de notas, info del export o None).
+    Devuelve (rutas del .mid [y snippet .txt], número de notas, info del export o None).
     """
     style_key = style.lower().strip()
     cfg = get_lead_style(style_key)
@@ -442,6 +442,16 @@ def generate_lead_pattern(
         seq_output_path.write_text(snippet, encoding="utf-8")
         export_info["path"] = str(seq_output_path)
         export_info["snippet"] = snippet
+
+        # Copiar snippet también a Bitwig Library junto al archivo .mid
+        if len(saved_paths) > 1:
+            try:
+                bw_seq_path = saved_paths[1].with_name(seq_output_path.name)
+                bw_seq_path.parent.mkdir(parents=True, exist_ok=True)
+                bw_seq_path.write_text(snippet, encoding="utf-8")
+                saved_paths.append(bw_seq_path)
+            except Exception as e:
+                print(f"[Aviso] No se pudo copiar snippet a Bitwig: {e}")
 
     return saved_paths, notes_placed, export_info
 

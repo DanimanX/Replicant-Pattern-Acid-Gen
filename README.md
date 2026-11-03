@@ -4,13 +4,13 @@ Scripts que generan clips `.mid` de bajo ácido, bombo y hi-hats para **Bitwig S
 
 Cada script escribe el clip en dos sitios:
 
-1. **`output/`** (local).
-2. **Biblioteca de Bitwig** (`.../Library/Clips/Acid_Sequences/`), visible al instante en el navegador lateral (*Clips* → *Acid_Sequences*).
+1. **`output/`** (local, organizado en subcarpetas por artista `output/<Artista>/` para kits y patrones de artista).
+2. **Biblioteca de Bitwig** (`.../Library/Clips/Acid_Sequences/`, organizado en `Acid_Sequences/<Artista>/` para cada artista), visible al instante en el navegador lateral (*Clips* → *Acid_Sequences*).
 
 El nombre depende de cómo generes:
 
 - **Scripts individuales**: `YYYYMMDDHHMM_<nombre>.mid`. Un archivo por script; si repites dentro del mismo minuto, se sobrescribe (útil para regenerar una toma).
-- **Kits (`generate_all.py` y GUI)**: `YYYYMMDDHHMM_<Set>_<NN>_<nombre>.mid`. La etiqueta `<Set>` y el correlativo `<NN>` hacen que dos kits del mismo minuto **nunca compartan archivo**.
+- **Kits (`generate_all.py` y GUI)**: `YYYYMMDDHHMM_<Set>_<NN>_<nombre>.mid`. La etiqueta `<Set>` y el correlativo `<NN>` hacen que dos kits del mismo minuto **nunca compartan archivo**, y se guardan dentro de la carpeta del artista (`output/<Artista>/` y `Acid_Sequences/<Artista>/`). Cada kit incluye por omisión 10 pistas: bajo, bombo específico del artista, hats, rush, patrón del artista, pad para ReplicantWave y lead para ReplicantWave (con su snippet `.txt` de 64 pasos para el secuenciador).
 
 ---
 
@@ -28,7 +28,7 @@ El nombre depende de cómo generes:
 | [`lead_pattern.py`](lead_pattern.py) | **Leads para ReplicantWave**: 8 líneas monofónicas (`neon_blade`, `sync_screamer`, `razor_lead`, `laser_katana`, `neon_samurai`, `combat_lead`, `void_screamer`, `extra_terra`) con slides, y export al secuenciador interno de 64 pasos. |
 | [`acid_kick_pattern.py`](acid_kick_pattern.py) | **Kick Hard Techno** de 4 compases: fraseo evolutivo, humanización, ghost/rumble y 6 estilos (ver abajo). |
 | [`acid_hat_pattern.py`](acid_hat_pattern.py) | **Hi-Hats Rave**: offbeats abiertos, galope de semicorcheas con swing y redobles en compases 2 y 4. |
-| [`generate_all.py`](generate_all.py) | **Generador maestro**: el kit completo de 8 clips de una sola vez (hasta 34 con artistas, pads y leads), con etiqueta de set y correlativo en los nombres. |
+| [`generate_all.py`](generate_all.py) | **Generador maestro**: el kit completo de 10 pistas por omisión (incluyendo Pad y Lead para ReplicantWave con snippet de 64 pasos), organizado en una carpeta por artista (`output/<Artista>` y `Acid_Sequences/<Artista>`). |
 | [`gui_generator.py`](gui_generator.py) | **GUI (tkinter)**: selectores de estilo de bajo, artista Acid/Hard, pad y lead con auto-ajuste de BPM/tónica, botones por patrón, kit completo y carpeta de Clips. |
 
 ---

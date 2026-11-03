@@ -142,7 +142,9 @@ def generate_bass_acid_artist(
     notes_placed = add_notes_to_track(seq.track, notes)
 
     if output_path is None:
-        output_path = build_timestamped_filename(seq_name, directory=SCRIPT_DIR / "output")
+        target_dir = SCRIPT_DIR / "output" / cfg["stem"]
+        target_dir.mkdir(parents=True, exist_ok=True)
+        output_path = build_timestamped_filename(seq_name, directory=target_dir)
 
     saved_paths = seq.save(Path(output_path), copy_to_bitwig=True)
     return saved_paths, notes_placed
@@ -155,15 +157,16 @@ def generate_all_artist_styles(
     total_bars: int = 4,
     seed: int = None,
 ) -> List[Tuple[str, List[Path], int]]:
-    """Genera un pack con todos los estilos, respetando el BPM/tónica propios de cada uno."""
-    if output_dir is None:
-        output_dir = SCRIPT_DIR / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
+    """Genera un pack con todos los estilos, guardando cada uno en su subcarpeta por artista."""
+    base_dir = Path(output_dir) if output_dir is not None else SCRIPT_DIR / "output"
+    base_dir.mkdir(parents=True, exist_ok=True)
 
     results: List[Tuple[str, List[Path], int]] = []
     for i, key in enumerate(ARTIST_STYLES):
         style_seed = None if seed is None else seed + i
-        out_file = build_timestamped_filename(default_output_stem(key), directory=output_dir)
+        art_dir = base_dir / ARTIST_STYLES[key]["stem"]
+        art_dir.mkdir(parents=True, exist_ok=True)
+        out_file = build_timestamped_filename(default_output_stem(key), directory=art_dir)
         paths, count = generate_bass_acid_artist(
             style=key,
             bpm=bpm,

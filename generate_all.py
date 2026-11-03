@@ -86,43 +86,49 @@ def resolve_output(
 
 
 def generate_full_kit(
-    bpm: float = 155.0,
-    root_midi: int = 50,
+    bpm: float = None,
+    root_midi: int = None,
     variations: int = 1,
     use_timestamp: bool = True,
     custom_clips_dir: str = None,
-    kick_style: str = "hybrid",
+    kick_style: str = None,
     include_rush: bool = True,
     rush_style: str = "rolling",
     include_give_me_acid: bool = True,
     give_me_acid_style: str = "driving_lead",
     include_artist: bool = True,
     artist_style: str = "dax_j",
-    pad_style: str = "none",
-    lead_style: str = "none",
+    pad_style: str = "auto",
+    lead_style: str = "auto",
     set_name: str = None,
 ):
-    output_dir = SCRIPT_DIR / "output"
-    output_dir.mkdir(parents=True, exist_ok=True)
-
     if custom_clips_dir:
         set_bitwig_library_dir(custom_clips_dir)
 
-    active_clips_dir = get_bitwig_library_dir()
-    os_name = get_current_os()
-    os_display = get_os_display_name(os_name)
-
-    artist_count = 0
-    if include_artist and artist_style != "none":
-        artist_count = len(ARTIST_STYLES) if artist_style == "all" else 1
-
-    pad_count = 0 if pad_style == "none" else (len(PAD_STYLES) if pad_style == "all" else 1)
-    lead_count = 0 if lead_style == "none" else (len(LEAD_STYLES) if lead_style == "all" else 1)
-
-    total_tracks = (
-        5 + (1 if include_rush else 0) + (1 if include_give_me_acid else 0)
-        + artist_count + pad_count + lead_count
-    )
+    # Si se pide generar 'all' artistas, generar un kit completo independiente para cada uno
+    if include_artist and artist_style == "all":
+        print("=" * 68)
+        print(f"   GENERANDO KITS COMPLETOS PARA LOS {len(ARTIST_STYLES)} ARTISTAS")
+        print("=" * 68)
+        for a_key in ARTIST_STYLES:
+            generate_full_kit(
+                bpm=bpm,
+                root_midi=root_midi,
+                variations=variations,
+                use_timestamp=use_timestamp,
+                custom_clips_dir=custom_clips_dir,
+                kick_style=kick_style,
+                include_rush=include_rush,
+                rush_style=rush_style,
+                include_give_me_acid=include_give_me_acid,
+                give_me_acid_style=give_me_acid_style,
+                include_artist=True,
+                artist_style=a_key,
+                pad_style=pad_style,
+                lead_style=lead_style,
+                set_name=None,
+            )
+        return
 
     # Si hay un artista específico seleccionado y no se forzaron BPM/raíz/kick,
     # usar el tempo, tónica y estilo de bombo investigados para ese artista.
@@ -133,6 +139,44 @@ def generate_full_kit(
         root_midi = int(artist_cfg["root"]) if artist_cfg else 50
     if kick_style is None:
         kick_style = str(artist_cfg.get("kick_style", "hybrid")) if artist_cfg else "hybrid"
+
+    output_dir = SCRIPT_DIR / "output"
+    if artist_cfg:
+        output_dir = output_dir / artist_cfg["stem"]
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    active_clips_dir = get_bitwig_library_dir()
+    os_name = get_current_os()
+    os_display = get_os_display_name(os_name)
+
+    artist_count = 1 if (include_artist and artist_style != "none") else 0
+
+    # Resolver pad_style
+    if pad_style == "none":
+        pad_keys = []
+    elif pad_style == "all":
+        pad_keys = list(PAD_STYLES)
+    elif pad_style == "auto":
+        pad_keys = [artist_cfg.get("pad_style", "matrix_dark") if artist_cfg else "matrix_dark"]
+    else:
+        pad_keys = [pad_style]
+    pad_count = len(pad_keys)
+
+    # Resolver lead_style
+    if lead_style == "none":
+        lead_keys = []
+    elif lead_style == "all":
+        lead_keys = list(LEAD_STYLES)
+    elif lead_style == "auto":
+        lead_keys = [artist_cfg.get("lead_style", "combat_lead") if artist_cfg else "combat_lead"]
+    else:
+        lead_keys = [lead_style]
+    lead_count = len(lead_keys)
+
+    total_tracks = (
+        5 + (1 if include_rush else 0) + (1 if include_give_me_acid else 0)
+        + artist_count + pad_count + lead_count
+    )
 
     # Etiqueta del set: explícita (--set-name) o derivada del artista seleccionado.
     if set_name is None:
@@ -266,34 +310,31 @@ def generate_full_kit(
                 idx += 1
 
         # 9. Pads para ReplicantWave (acordes sostenidos)
-        if pad_style != "none":
-            pad_keys = list(PAD_STYLES) if pad_style == "all" else [pad_style]
-            for key in pad_keys:
-                p_out = resolve_output(pad_output_stem(key), suffix, output_dir, ts, use_timestamp, namer)
-                p_paths, p_notes = generate_pad_pattern(
-                    style=key,
-                    bpm=bpm,
-                    root_note=root_midi,
-                    total_bars=8,
-                    output_path=p_out,
-                )
-                print(f"  [{idx}/{total_tracks}] {p_out.name} ({p_notes} notas - Pad {PAD_STYLES[key]['preset']})")
-                idx += 1
+        for key in pad_keys:
+            p_out = resolve_output(pad_output_stem(key), suffix, output_dir, ts, use_timestamp, namer)
+            p_paths, p_notes = generate_pad_pattern(
+                style=key,
+                bpm=bpm,
+                root_note=root_midi,
+                total_bars=8,
+                output_path=p_out,
+            )
+            print(f"  [{idx}/{total_tracks}] {p_out.name} ({p_notes} notas - Pad {PAD_STYLES[key]['preset']})")
+            idx += 1
 
-        # 10. Leads para ReplicantWave (línea monofónica)
-        if lead_style != "none":
-            lead_keys = list(LEAD_STYLES) if lead_style == "all" else [lead_style]
-            for key in lead_keys:
-                l_out = resolve_output(lead_output_stem(key), suffix, output_dir, ts, use_timestamp, namer)
-                l_paths, l_notes, _info = generate_lead_pattern(
-                    style=key,
-                    bpm=bpm,
-                    root_note=root_midi,
-                    total_bars=4,
-                    output_path=l_out,
-                )
-                print(f"  [{idx}/{total_tracks}] {l_out.name} ({l_notes} notas - Lead {LEAD_STYLES[key]['preset']})")
-                idx += 1
+        # 10. Leads para ReplicantWave (línea monofónica + 64-step snippet)
+        for key in lead_keys:
+            l_out = resolve_output(lead_output_stem(key), suffix, output_dir, ts, use_timestamp, namer)
+            l_paths, l_notes, _info = generate_lead_pattern(
+                style=key,
+                bpm=bpm,
+                root_note=root_midi,
+                total_bars=4,
+                export_replicantwave=True,
+                output_path=l_out,
+            )
+            print(f"  [{idx}/{total_tracks}] {l_out.name} ({l_notes} notas - Lead {LEAD_STYLES[key]['preset']})")
+            idx += 1
         print()
 
     print("[COMPLETADO] Todos los clips MIDI están disponibles:")
@@ -327,12 +368,12 @@ def main():
         "--set-name", type=str, default=None,
         help="Etiqueta del set en los nombres (default: derivada del artista, p. ej. DaxJ)",
     )
-    parser.add_argument("--pad-style", type=str, default="none",
-                        choices=list(PAD_STYLES.keys()) + ["all", "none"],
-                        help="Pad para ReplicantWave (default: none, o 'all' para los 7)")
-    parser.add_argument("--lead-style", type=str, default="none",
-                        choices=list(LEAD_STYLES.keys()) + ["all", "none"],
-                        help="Lead para ReplicantWave (default: none, o 'all' para los 8)")
+    parser.add_argument("--pad-style", type=str, default="auto",
+                        choices=list(PAD_STYLES.keys()) + ["auto", "all", "none"],
+                        help="Pad para ReplicantWave (default: auto [estilo del artista], 'all' para los 7, o 'none')")
+    parser.add_argument("--lead-style", type=str, default="auto",
+                        choices=list(LEAD_STYLES.keys()) + ["auto", "all", "none"],
+                        help="Lead para ReplicantWave (default: auto [estilo del artista], 'all' para los 8, o 'none')")
     parser.add_argument("--configure", action="store_true", help="Preguntar y configurar la carpeta de Bitwig Clips para el SO actual")
     parser.add_argument("--clips-dir", type=str, default=None, help="Especificar una ruta personalizada para los Clips de Bitwig")
 

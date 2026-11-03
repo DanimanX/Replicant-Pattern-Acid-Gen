@@ -215,7 +215,11 @@ def generate_acid_kick(
         ghost_hits = sum(1 for n in kick_notes if n.get("is_ghost"))
 
     if output_path is None:
-        output_dir = SCRIPT_DIR / "output"
+        if kit_artist_key and kit_artist_key in ARTIST_RHYTHM_PROFILES:
+            output_dir = SCRIPT_DIR / "output" / ARTIST_RHYTHM_PROFILES[kit_artist_key]["stem"]
+        else:
+            output_dir = SCRIPT_DIR / "output"
+        output_dir.mkdir(parents=True, exist_ok=True)
         output_path = build_timestamped_filename(seq_name, directory=output_dir)
 
     saved_paths = seq.save(output_path, copy_to_bitwig=True)

@@ -262,7 +262,7 @@ class AcidGeneratorGUI(tk.Tk):
 
         # Pad para ReplicantWave (acordes sostenidos)
         tk.Label(params_frame, text="Pad (ReplicantWave):", bg="#282828", fg="#E0E0E0").grid(row=6, column=0, sticky="w", pady=4)
-        self.pad_style_var = tk.StringVar(value="none (no incluir)")
+        self.pad_style_var = tk.StringVar(value=self._pad_choice("matrix_dark"))
         pad_choices = ["none (no incluir)"] + [self._pad_choice(k) for k in PAD_STYLES] + ["all (pack 7 pads)"]
         pad_combo = ttk.Combobox(
             params_frame,
@@ -276,7 +276,7 @@ class AcidGeneratorGUI(tk.Tk):
 
         # Lead para ReplicantWave (línea monofónica)
         tk.Label(params_frame, text="Lead (ReplicantWave):", bg="#282828", fg="#E0E0E0").grid(row=7, column=0, sticky="w", pady=4)
-        self.lead_style_var = tk.StringVar(value="none (no incluir)")
+        self.lead_style_var = tk.StringVar(value=self._lead_choice("combat_lead"))
         lead_choices = ["none (no incluir)"] + [self._lead_choice(k) for k in LEAD_STYLES] + ["all (pack 8 leads)"]
         lead_combo = ttk.Combobox(
             params_frame,
@@ -497,7 +497,7 @@ class AcidGeneratorGUI(tk.Tk):
         )
 
     def on_artist_selected(self, event=None):
-        """Ajusta BPM, tónica y estilo de kick sugeridos al elegir un artista."""
+        """Ajusta BPM, tónica, estilo de kick, pad y lead sugeridos al elegir un artista."""
         key = self._artist_key()
         cfg = ARTIST_STYLES.get(key)
         if cfg is None:
@@ -516,9 +516,20 @@ class AcidGeneratorGUI(tk.Tk):
         k_style = cfg.get("kick_style", "hybrid")
         if k_style in kick_map:
             self.kick_style_var.set(kick_map[k_style])
+
+        pad_k = cfg.get("pad_style", "matrix_dark")
+        if pad_k in PAD_STYLES:
+            self.pad_style_var.set(self._pad_choice(pad_k))
+
+        lead_k = cfg.get("lead_style", "combat_lead")
+        if lead_k in LEAD_STYLES:
+            self.lead_style_var.set(self._lead_choice(lead_k))
+
         self.status_var.set(
             f"Artista '{cfg['artist']}' seleccionado: {cfg['bpm']:.0f} BPM | "
-            f"Tónica {midi_to_note_name(cfg['root'])} ({cfg['root']}) | Kick {k_style}"
+            f"Tónica {midi_to_note_name(cfg['root'])} ({cfg['root']}) | Kick {k_style} | "
+            f"Pad {PAD_STYLES.get(pad_k, {}).get('preset', pad_k)} | "
+            f"Lead {LEAD_STYLES.get(lead_k, {}).get('preset', lead_k)}"
         )
 
     def choose_clips_dir(self):
@@ -620,15 +631,19 @@ class AcidGeneratorGUI(tk.Tk):
         out_dir = SCRIPT_DIR / "output"
         if artist_key == "all":
             for k in ARTIST_STYLES:
-                out = build_timestamped_filename(kick_output_stem(kick_style, 4, artist_style=k), directory=out_dir)
+                art_dir = out_dir / ARTIST_STYLES[k]["stem"]
+                art_dir.mkdir(parents=True, exist_ok=True)
+                out = build_timestamped_filename(kick_output_stem(kick_style, 4, artist_style=k), directory=art_dir)
                 generate_acid_kick(bpm=None, note=36, total_bars=4, style=kick_style, artist_style=k, output_path=out)
-            self.status_var.set("OK: ¡Pack de 12 Acid Kicks por artista generado con su BPM y firma propios!")
+            self.status_var.set("OK: ¡Pack de 12 Acid Kicks por artista generado en carpetas por artista!")
             return
 
         active_artist = artist_key if artist_key in ARTIST_STYLES else None
+        target_dir = (out_dir / ARTIST_STYLES[active_artist]["stem"]) if active_artist else out_dir
+        target_dir.mkdir(parents=True, exist_ok=True)
         out = build_timestamped_filename(
             kick_output_stem(kick_style, 4, artist_style=active_artist),
-            directory=out_dir,
+            directory=target_dir,
         )
         paths, mains, ghosts = generate_acid_kick(
             bpm=bpm,
@@ -643,17 +658,25 @@ class AcidGeneratorGUI(tk.Tk):
 
     def gen_hats(self):
         bpm, _, _, _, _, _ = self.get_params()
-        out = build_timestamped_filename(HAT_STEM, directory=SCRIPT_DIR / "output")
+        artist_key = self._artist_key()
+        out_dir = SCRIPT_DIR / "output"
+        target_dir = (out_dir / ARTIST_STYLES[artist_key]["stem"]) if artist_key in ARTIST_STYLES else out_dir
+        target_dir.mkdir(parents=True, exist_ok=True)
+        out = build_timestamped_filename(HAT_STEM, directory=target_dir)
         paths, count = generate_acid_hat(bpm=bpm, note=42, output_path=out)
         self.status_var.set(f"OK: Generado '{out.name}' ({count} hits)")
 
     def gen_bass_rush(self):
         bpm, root_midi, _, rush_style, _, _ = self.get_params()
+        artist_key = self._artist_key()
+        out_dir = SCRIPT_DIR / "output"
+        target_dir = (out_dir / ARTIST_STYLES[artist_key]["stem"]) if artist_key in ARTIST_STYLES else out_dir
+        target_dir.mkdir(parents=True, exist_ok=True)
         if rush_style == "all":
             pack = generate_all_rush_variations(bpm=bpm, root_note=root_midi)
             self.status_var.set("OK: ¡Pack BassAcid Rush generado (4 variaciones)!")
         else:
-            out = build_timestamped_filename(rush_output_stem(rush_style), directory=SCRIPT_DIR / "output")
+            out = build_timestamped_filename(rush_output_stem(rush_style), directory=target_dir)
             paths, notes = generate_bass_acid_rush(bpm=bpm, root_note=root_midi, style=rush_style, output_path=out)
             self.status_var.set(f"OK: Generado Rush '{out.name}' ({notes} notas - Estilo {rush_style})")
 
@@ -665,11 +688,15 @@ class AcidGeneratorGUI(tk.Tk):
 
         if key == "all":
             for k in ARTIST_STYLES:
-                out = build_timestamped_filename(artist_output_stem(k), directory=out_dir)
+                art_dir = out_dir / ARTIST_STYLES[k]["stem"]
+                art_dir.mkdir(parents=True, exist_ok=True)
+                out = build_timestamped_filename(artist_output_stem(k), directory=art_dir)
                 generate_bass_acid_artist(style=k, bpm=None, root_note=None, output_path=out)
-            self.status_var.set("OK: ¡Pack de 12 artistas Acid/Hard generado con su BPM y tónica propios!")
+            self.status_var.set("OK: ¡Pack de 12 artistas Acid/Hard generado en carpetas por artista!")
         else:
-            out = build_timestamped_filename(artist_output_stem(key), directory=out_dir)
+            art_dir = out_dir / ARTIST_STYLES[key]["stem"]
+            art_dir.mkdir(parents=True, exist_ok=True)
+            out = build_timestamped_filename(artist_output_stem(key), directory=art_dir)
             paths, notes = generate_bass_acid_artist(
                 style=key,
                 bpm=bpm,
@@ -683,17 +710,20 @@ class AcidGeneratorGUI(tk.Tk):
     def gen_pad(self):
         """Genera el pad seleccionado o el pack de 7 texturas."""
         bpm, root_midi, _, _, _, _ = self.get_params()
+        artist_key = self._artist_key()
         out_dir = SCRIPT_DIR / "output"
+        target_dir = (out_dir / ARTIST_STYLES[artist_key]["stem"]) if artist_key in ARTIST_STYLES else out_dir
+        target_dir.mkdir(parents=True, exist_ok=True)
         key = self._pad_key()
 
         if key == "all":
             for k in PAD_STYLES:
-                out = build_timestamped_filename(pad_output_stem(k), directory=out_dir)
+                out = build_timestamped_filename(pad_output_stem(k), directory=target_dir)
                 generate_pad_pattern(style=k, bpm=None, root_note=None, output_path=out)
-            self.status_var.set("OK: ¡Pack de 7 pads para ReplicantWave generado con su BPM y tónica propios!")
+            self.status_var.set("OK: ¡Pack de 7 pads para ReplicantWave generado!")
             return
 
-        out = build_timestamped_filename(pad_output_stem(key), directory=out_dir)
+        out = build_timestamped_filename(pad_output_stem(key), directory=target_dir)
         paths, notes = generate_pad_pattern(
             style=key, bpm=bpm, root_note=root_midi, output_path=out
         )
@@ -704,19 +734,22 @@ class AcidGeneratorGUI(tk.Tk):
     def gen_lead(self):
         """Genera el lead seleccionado o el pack de 8 líneas."""
         bpm, root_midi, _, _, _, _ = self.get_params()
+        artist_key = self._artist_key()
         out_dir = SCRIPT_DIR / "output"
+        target_dir = (out_dir / ARTIST_STYLES[artist_key]["stem"]) if artist_key in ARTIST_STYLES else out_dir
+        target_dir.mkdir(parents=True, exist_ok=True)
         key = self._lead_key()
 
         if key == "all":
             for k in LEAD_STYLES:
-                out = build_timestamped_filename(lead_output_stem(k), directory=out_dir)
-                generate_lead_pattern(style=k, bpm=None, root_note=None, output_path=out)
-            self.status_var.set("OK: ¡Pack de 8 leads para ReplicantWave generado con su BPM y tónica propios!")
+                out = build_timestamped_filename(lead_output_stem(k), directory=target_dir)
+                generate_lead_pattern(style=k, bpm=None, root_note=None, output_path=out, export_replicantwave=True)
+            self.status_var.set("OK: ¡Pack de 8 leads para ReplicantWave generado!")
             return
 
-        out = build_timestamped_filename(lead_output_stem(key), directory=out_dir)
+        out = build_timestamped_filename(lead_output_stem(key), directory=target_dir)
         paths, notes, _info = generate_lead_pattern(
-            style=key, bpm=bpm, root_note=root_midi, output_path=out
+            style=key, bpm=bpm, root_note=root_midi, output_path=out, export_replicantwave=True
         )
         self.status_var.set(
             f"OK: Generado '{out.name}' ({notes} notas - Lead {LEAD_STYLES[key]['preset']})"

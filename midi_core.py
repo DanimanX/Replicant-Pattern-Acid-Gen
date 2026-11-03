@@ -295,7 +295,7 @@ class KitNamer:
         tag: Optional[str] = None,
         timestamp: Optional[str] = None,
     ):
-        self.directory = Path(directory) if directory else Path(".")
+        base_dir = Path(directory) if directory else Path(".")
         self.tag = sanitize_tag(tag)
         self.timestamp = timestamp or get_timestamp_prefix()
         if not self.timestamp.endswith("_"):
@@ -304,7 +304,12 @@ class KitNamer:
         self.reserved: List[Path] = []
         # Limpiar reservas huérfanas de kits anteriores al iniciar un kit nuevo
         _PENDING_KIT_IMPRINTS.clear()
-        self.artist_key = resolve_artist_key(self.tag)
+        self.artist_key = resolve_artist_key(self.tag) or resolve_artist_key(base_dir.name)
+        if self.artist_key and self.artist_key in ARTIST_RHYTHM_PROFILES:
+            artist_folder = ARTIST_RHYTHM_PROFILES[self.artist_key]["stem"]
+            if base_dir.name != artist_folder:
+                base_dir = base_dir / artist_folder
+        self.directory = base_dir
 
     def path_for(self, base_name: str) -> Path:
         """
@@ -600,6 +605,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.58, 0.72, 0.36, 1.05),
         "vel": (127, 96, 62),
         "humanize": 2,
+        "pad_style": "matrix_dark",
+        "lead_style": "combat_lead",
         "desc": "Groove euclidiano de warehouse británico con shuffle 909 (swing 0.10), huecos de respiración y tensión frigia/tritono.",
     },
     "chris_liebing": {
@@ -630,6 +637,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.78, 0.94, 0.48, 1.15),
         "vel": (124, 92, 60),
         "humanize": 2,
+        "pad_style": "corpo_cathedral",
+        "lead_style": "razor_lead",
         "desc": "Sub-secuencia modular polimétrica (pasos 2-7-12) que esquiva el pulso 1, registro grave profundo sin chillidos rave.",
     },
     "999999999": {
@@ -660,6 +669,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.32, 0.40, 0.22, 0.85),
         "vel": (127, 104, 70),
         "humanize": 3,
+        "pad_style": "cryo_sleep",
+        "lead_style": "sync_screamer",
         "desc": "Asalto hardware 303+909 con ratchets de fusa 1/32 ('r'), decay de filtro ultra-corto (gate 0.24) y saltos de doble octava.",
     },
     "sara_landry": {
@@ -690,6 +701,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.40, 0.48, 0.26, 0.90),
         "vel": (127, 98, 64),
         "humanize": 2,
+        "pad_style": "neon_rain",
+        "lead_style": "extra_terra",
         "desc": "Galope psy-techno ('.gxX') con silencio total en los 4 bombos (pasos 1, 5, 9, 13) y empuje acentuado en la 4ª semicorchea.",
     },
     "i_hate_models": {
@@ -720,6 +733,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.82, 0.98, 0.50, 1.20),
         "vel": (126, 90, 58),
         "humanize": 2,
+        "pad_style": "synthetic_tears",
+        "lead_style": "neon_blade",
         "desc": "Arpegio EBM melancólico 3-contra-4 con notas ligadas de varios pasos ('_') y slides expresivos sobre 6ª, 7ª y 9ª.",
     },
     "amelie_lens": {
@@ -750,6 +765,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.50, 0.62, 0.32, 0.95),
         "vel": (127, 96, 62),
         "humanize": 2,
+        "pad_style": "ghost_choir",
+        "lead_style": "neon_samurai",
         "desc": "Rebote limpio en las corcheas a contratiempo (pasos 3, 7, 11, 15) dejando libre el bombo, con pickups fantasma en el compás B.",
     },
     "charlotte_de_witte": {
@@ -780,6 +797,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.88, 1.12, 0.42, 1.30),
         "vel": (126, 92, 60),
         "humanize": 2,
+        "pad_style": "matrix_dark",
+        "lead_style": "combat_lead",
         "desc": "Pares hipnóticos de semicorcheas sobre nota pedal seguidos de vacíos de dos pasos para el rumble oscuro de KNTXT.",
     },
     "boston_168": {
@@ -810,6 +829,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.95, 1.20, 0.46, 1.40),
         "vel": (122, 86, 56),
         "humanize": 3,
+        "pad_style": "braindance_memory",
+        "lead_style": "void_screamer",
         "desc": "Acid analógico líquido a 126 BPM estilo 'Oblivion': solo 3 ataques por compás con ligaduras de 4 pasos ('___') y portamentos profundos.",
     },
     "reinier_zonneveld": {
@@ -840,6 +861,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.46, 0.56, 0.30, 0.92),
         "vel": (127, 96, 62),
         "humanize": 2,
+        "pad_style": "neon_rain",
+        "lead_style": "laser_katana",
         "desc": "Subibaja de octava 'xX.x' en cada tiempo: tónica grave en el pulso, octava acentuada en la 2ª semicorchea y hueco en la 3ª.",
     },
     "t78": {
@@ -870,6 +893,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.66, 0.78, 0.38, 1.08),
         "vel": (127, 94, 60),
         "humanize": 2,
+        "pad_style": "braindance_memory",
+        "lead_style": "sync_screamer",
         "desc": "Hook de pregunta y respuesta estilo 'Acid Lick' a 132 BPM: gate staccato (0.32), swing marcado (0.14) y bolsillo de silencio central.",
     },
     "hardfloor": {
@@ -900,6 +925,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.58, 0.72, 0.36, 1.02),
         "vel": (127, 98, 64),
         "humanize": 1,
+        "pad_style": "synthetic_tears",
+        "lead_style": "extra_terra",
         "desc": "Funk 303 sincopado estilo 'Acperience 1' (1992): slides ligados que cruzan el pulso ('s_') y saltos psicodélicos de 5ª y 8ª.",
     },
     "klangkuenstler": {
@@ -930,6 +957,8 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "kick_gate": (0.24, 0.30, 0.18, 0.75),
         "vel": (127, 106, 72),
         "humanize": 3,
+        "pad_style": "corpo_cathedral",
+        "lead_style": "razor_lead",
         "desc": "Stabs metálicos de Schranz alemán (gate 0.20) a contratiempo con ametralladoras de fusas 1/32 ('r') y disonancia de semitono/tritono.",
     },
 }
@@ -1003,7 +1032,7 @@ for _k, _c in ARTIST_RHYTHM_PROFILES.items():
 
 def resolve_artist_key(identifier: Optional[str]) -> Optional[str]:
     """
-    Resuelve un identificador (clave 'dax_j', etiqueta 'DaxJ' o nombre de archivo)
+    Resuelve un identificador (clave 'dax_j', etiqueta 'DaxJ', subcarpeta o nombre de archivo)
     a la clave canónica en `ARTIST_RHYTHM_PROFILES`, o None si no corresponde.
     """
     if not identifier:
@@ -1018,15 +1047,29 @@ def resolve_artist_key(identifier: Optional[str]) -> Optional[str]:
         stem_norm = "".join(ch for ch in cfg["stem"].lower() if ch.isalnum())
         if norm in (key_norm, stem_norm):
             return key
+
     # Si es una ruta o nombre compuesto (p. ej. YYYYMMDDHHMM_<Tag>_<NN>_... o Acid_Kick_<Tag>_4Bars)
-    parts = [p for p in Path(raw).stem.split("_") if p and not p.isdigit()]
-    for token in parts:
-        tok_norm = "".join(ch for ch in token.lower() if ch.isalnum())
+    raw_path = Path(raw)
+    candidates = [raw_path.stem]
+    if raw_path.parent.name and raw_path.parent.name not in (".", "/"):
+        candidates.append(raw_path.parent.name)
+
+    for cand in candidates:
+        cand_norm = "".join(ch for ch in cand.lower() if ch.isalnum())
         for key, cfg in ARTIST_RHYTHM_PROFILES.items():
             key_norm = "".join(ch for ch in key if ch.isalnum())
             stem_norm = "".join(ch for ch in cfg["stem"].lower() if ch.isalnum())
-            if tok_norm in (key_norm, stem_norm):
+            if cand_norm in (key_norm, stem_norm):
                 return key
+
+        parts = [p for p in cand.split("_") if p]
+        for token in parts:
+            tok_norm = "".join(ch for ch in token.lower() if ch.isalnum())
+            for key, cfg in ARTIST_RHYTHM_PROFILES.items():
+                key_norm = "".join(ch for ch in key if ch.isalnum())
+                stem_norm = "".join(ch for ch in cfg["stem"].lower() if ch.isalnum())
+                if tok_norm in (key_norm, stem_norm):
+                    return key
     return None
 
 
@@ -1740,6 +1783,8 @@ class MidiSequence:
     def save(self, filepath: Union[str, Path], copy_to_bitwig: bool = True, custom_bitwig_dir: Optional[Union[str, Path]] = None) -> List[Path]:
         """
         Guarda el archivo .mid localmente y opcionalmente en la carpeta de biblioteca de Bitwig.
+        Si corresponde a un artista, lo organiza en una subcarpeta dedicada por artista tanto
+        localmente como en Bitwig Library.
         Retorna la lista de rutas generadas.
         """
         path = Path(filepath).resolve()
@@ -1757,12 +1802,28 @@ class MidiSequence:
         if copy_to_bitwig:
             target_dir = None
             try:
-                target_dir = Path(custom_bitwig_dir).expanduser().resolve() if custom_bitwig_dir else get_bitwig_library_dir()
+                base_target = Path(custom_bitwig_dir).expanduser().resolve() if custom_bitwig_dir else get_bitwig_library_dir()
+                artist_key = resolve_artist_key(path.name) or resolve_artist_key(path.parent.name)
+                if artist_key and artist_key in ARTIST_RHYTHM_PROFILES:
+                    artist_folder = ARTIST_RHYTHM_PROFILES[artist_key]["stem"]
+                    if base_target.name != artist_folder:
+                        target_dir = base_target / artist_folder
+                    else:
+                        target_dir = base_target
+                else:
+                    target_dir = base_target
+
                 target_dir.mkdir(parents=True, exist_ok=True)
                 bw_path = target_dir / path.name
                 with open(bw_path, "wb") as f:
                     f.write(midi_bytes)
                 saved_paths.append(bw_path)
+
+                # Si ya existe un archivo de texto de ReplicantWave compañero, copiarlo a Bitwig
+                seq_file = path.with_name(path.stem + "_ReplicantWaveSeq.txt")
+                if seq_file.exists():
+                    bw_seq_path = target_dir / seq_file.name
+                    bw_seq_path.write_bytes(seq_file.read_bytes())
             except Exception as e:
                 print(f"[Aviso] No se pudo copiar a Bitwig Library ({target_dir}): {e}")
 

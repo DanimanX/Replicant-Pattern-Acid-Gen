@@ -3,7 +3,36 @@
 Todos los cambios relevantes de este proyecto. Formato basado en
 [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
-## [Sin publicar] - 2026-11-03 (motor rítmico por artista en `midi_core.py` e investigación en YouTube)
+## [Sin publicar] - 2026-11-03 (Pads y leads ReplicantWave por defecto + exportación en carpetas por artista)
+
+### Añadido
+
+- **Pads y Leads de ReplicantWave por defecto en kits (`Track 09` y `Track 10`)**:
+  - Los kits generados por `generate_all.py` y `gui_generator.py` incluyen ahora por omisión 10 pistas completas: Track 09 (`Pad_ReplicantWave`) y Track 10 (`Lead_ReplicantWave` con export del secuenciador de 64 pasos `_ReplicantWaveSeq.txt`).
+  - Mapeo de estilos auténticos de Pad y Lead en `ARTIST_RHYTHM_PROFILES` para los 12 artistas del catálogo:
+    - Dax J: Pad `matrix_dark` (Arasaka Matrix Pad), Lead `combat_lead` (Cyberpunk 2077 Combat Lead)
+    - Chris Liebing: Pad `corpo_cathedral` (Corpo Cathedral), Lead `razor_lead` (Nightside Razor Lead)
+    - 999999999: Pad `cryo_sleep` (Cryo Sleep Pad), Lead `sync_screamer` (Overclocked Sync Screamer)
+    - Sara Landry: Pad `neon_rain` (Neon Rain Pad), Lead `extra_terra` (Extra Terra Cyber Lead)
+    - I Hate Models: Pad `synthetic_tears` (Synthetic Tears Pad), Lead `neon_blade` (Neon Blade 2049)
+    - Amelie Lens: Pad `ghost_choir` (Ghost Protocol Choir), Lead `neon_samurai` (Neon Samurai Lead)
+    - Charlotte de Witte: Pad `matrix_dark` (Arasaka Matrix Pad), Lead `combat_lead` (Cyberpunk 2077 Combat Lead)
+    - Boston 168: Pad `braindance_memory` (Braindance Memory), Lead `void_screamer` (Void Screamer Lead)
+    - Reinier Zonneveld: Pad `neon_rain` (Neon Rain Pad), Lead `laser_katana` (Laser Katana)
+    - T78: Pad `braindance_memory` (Braindance Memory), Lead `sync_screamer` (Overclocked Sync Screamer)
+    - Hardfloor: Pad `synthetic_tears` (Synthetic Tears Pad), Lead `extra_terra` (Extra Terra Cyber Lead)
+    - Klangkuenstler: Pad `corpo_cathedral` (Corpo Cathedral), Lead `razor_lead` (Nightside Razor Lead)
+- **Organización automática en carpetas por artista**:
+  - Los archivos generados para un artista se guardan en una carpeta dedicada con el nombre del artista, tanto en el directorio local (`output/<Artista>/`) como en la biblioteca de Bitwig Studio (`/Library/Clips/Acid_Sequences/<Artista>/`).
+  - `KitNamer` enruta automáticamente la reserva de nombres a `base_dir / artist_stem`.
+  - `MidiSequence.save()` detecta el artista por nombre de archivo o subcarpeta y copia el `.mid` y el archivo de texto compañero (`_ReplicantWaveSeq.txt`) dentro de la subcarpeta del artista en Bitwig Library.
+  - Al ejecutar `generate_all.py --artist-style all`, genera los 12 kits completos de 10 pistas en sus respectivas carpetas por artista.
+  - `gui_generator.py` actualiza dinámicamente los selectores de Pad y Lead al cambiar de artista y exporta a las subcarpetas del artista activo.
+
+### Corregido
+
+- **Detección de artista en `resolve_artist_key()`**: corregido el filtrado de números que descartaba la clave `'999999999'` al analizar nombres de archivo compuestos. Añadido soporte para reconocer el nombre del artista tanto en el nombre del archivo como en la carpeta contenedora.
+- **Exportación de snippet Rust de ReplicantWave**: ahora se copia automáticamente a la biblioteca de Bitwig junto al archivo `.mid`.
 
 Los archivos MIDI generados entre kits de distintos artistas (`DaxJ_01..07` vs `999999999_01..07`)
 y entre varios estilos del catálogo seguían pareciéndose porque:
