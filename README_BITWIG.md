@@ -163,20 +163,20 @@ completo asociado a un artista (`generate_all.py --artist-style <clave>` o desde
 compañeras del kit (`01..07`) para que dos sets de artistas distintos nunca compartan el
 mismo patrón cambiando solo la nota raíz.
 
-| Clave | Artista | Esqueleto compás A | Frase | BPM | Raíz | Referencia YouTube |
-|---|---|---|---|---|---|---|
-| `dax_j` | Dax J | `X·xX·xX·xX·xX·s·` | ABAB | 144 | C3 (48) | *Speedball* / *Universal Future* (Monnom Black) |
-| `chris_liebing` | Chris Liebing | `·X··x·X··x·X··x·` | ABAB | 133 | A2 (45) | *Aufbau* / CLR Modular & Maschine Hybrid Live |
-| `999999999` | 999999999 | `Xr·x··r·X·r··x·r` | AABB | 148 | G2 (43) | *300000003* / *000000005* / Awakenings Hardware Live |
-| `sara_landry` | Sara Landry | `·gxX·gxX·gxX·gxX` | ABBA | 152 | A2 (45) | *Legacy* / *Peer Pressure* (Hekate / Verknipt) |
-| `i_hate_models` | I Hate Models | `X_·x_·s___·X_·x_` | ABAB | 144 | E2 (40) | *Daydream* / *Werewolf Disco Club* |
-| `amelie_lens` | Amelie Lens | `··X···X···X···X·` | AABB | 138 | A2 (45) | *Exhale* / *Higher* (Lenske) |
-| `charlotte_de_witte` | Charlotte de Witte | `Xx···xx·Xx··xx··` | ABAB | 138 | G2 (43) | *Overdrive* / *Doppler* / *Sgadi Li Mi* (KNTXT) |
-| `boston_168` | Boston 168 | `X___···s___···x_` | ABBB | 126 | E2 (40) | *Oblivion* (Odd Even, 126 BPM, E Minor) |
-| `reinier_zonneveld` | Reinier Zonneveld | `xX·xxX·xxX·xxX·x` | AABB | 146 | G2 (43) | *Hard Gaan* / *Acid Octopus* (Filth on Acid) |
-| `t78` | T78 | `Xxx·x·······X·s·` | ABAB | 132 | A2 (45) | *Acid Lick* / *Megator* (Autektone) |
-| `hardfloor` | Hardfloor | `x·s_x·x·s_x·xXs·` | AAAB | 136 | F#2 (42) | *Acperience 1* (Harthouse 1992) |
-| `klangkuenstler` | Klangkuenstler | `··x·r··X·r·X··r·` | ABAB | 150 | F#2 (42) | *Weltschmerz* / *Deine Angst* (Outworld) |
+| Clave | Artista | Bajo compás A | Kick compás A | Frase | BPM | Raíz | Referencia YouTube |
+|---|---|---|---|---|---|---|---|
+| `dax_j` | Dax J | `X·xX·xX·xX·xX·s·` | `X··gX·g·X··gX·gx` | ABAB | 144 | C3 (48) | *Speedball* / *Universal Future* (Monnom Black) |
+| `chris_liebing` | Chris Liebing | `·X··x·X··x·X··x·` | `X···X··gX···X··x` | ABAB | 133 | A2 (45) | *Aufbau* / CLR Modular & Maschine Hybrid Live |
+| `999999999` | 999999999 | `Xr·x··r·X·r··x·r` | `Xr·xX··rXr·xX··r` | AABB | 148 | G2 (43) | *300000003* / *000000005* / Awakenings Hardware Live |
+| `sara_landry` | Sara Landry | `·gxX·gxX·gxX·gxX` | `XggxXggxXggxXggx` | ABBA | 152 | A2 (45) | *Legacy* / *Peer Pressure* (Hekate / Verknipt) |
+| `i_hate_models` | I Hate Models | `X_·x_·s___·X_·x_` | `X_··X_··X·X_·x··` | ABAB | 144 | E2 (40) | *Daydream* / *Werewolf Disco Club* |
+| `amelie_lens` | Amelie Lens | `··X···X···X···X·` | `X·g·X·g·X·g·X·g·` | AABB | 138 | A2 (45) | *Exhale* / *Higher* (Lenske) |
+| `charlotte_de_witte` | Charlotte de Witte | `Xx···xx·Xx··xx··` | `X_g·X_··X_g·X_··` | ABAB | 138 | G2 (43) | *Overdrive* / *Doppler* / *Sgadi Li Mi* (KNTXT) |
+| `boston_168` | Boston 168 | `X___···s___···x_` | `X__···g·X__····g` | ABBB | 126 | E2 (40) | *Oblivion* (Odd Even, 126 BPM, E Minor) |
+| `reinier_zonneveld` | Reinier Zonneveld | `xX·xxX·xxX·xxX·x` | `Xx··Xx··Xx··Xx·g` | AABB | 146 | G2 (43) | *Hard Gaan* / *Acid Octopus* (Filth on Acid) |
+| `t78` | T78 | `Xxx·x·······X·s·` | `X··xX···X·····x·` | ABAB | 132 | A2 (45) | *Acid Lick* / *Megator* (Autektone) |
+| `hardfloor` | Hardfloor | `x·s_x·x·s_x·xXs·` | `X··X··x·X·x·X···` | AAAB | 136 | F#2 (42) | *Acperience 1* (Harthouse 1992) |
+| `klangkuenstler` | Klangkuenstler | `··x·r··X·r·X··r·` | `X··r··x·X··r·x·r` | ABAB | 150 | F#2 (42) | *Weltschmerz* / *Deine Angst* (Outworld) |
 
 Símbolos de la firma: `X` acento, `x` nota normal, `g` fantasma, `s` slide (acento + legato),
 `_` ligadura (prolonga la nota anterior +1 semicorchea), `r` ratchet 1/32 (doble golpe de

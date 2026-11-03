@@ -616,15 +616,30 @@ class AcidGeneratorGUI(tk.Tk):
 
     def gen_kick(self):
         bpm, _, kick_style, _, _, _ = self.get_params()
-        out = build_timestamped_filename(kick_output_stem(kick_style, 4), directory=SCRIPT_DIR / "output")
+        artist_key = self._artist_key()
+        out_dir = SCRIPT_DIR / "output"
+        if artist_key == "all":
+            for k in ARTIST_STYLES:
+                out = build_timestamped_filename(kick_output_stem(kick_style, 4, artist_style=k), directory=out_dir)
+                generate_acid_kick(bpm=None, note=36, total_bars=4, style=kick_style, artist_style=k, output_path=out)
+            self.status_var.set("OK: ¡Pack de 12 Acid Kicks por artista generado con su BPM y firma propios!")
+            return
+
+        active_artist = artist_key if artist_key in ARTIST_STYLES else None
+        out = build_timestamped_filename(
+            kick_output_stem(kick_style, 4, artist_style=active_artist),
+            directory=out_dir,
+        )
         paths, mains, ghosts = generate_acid_kick(
             bpm=bpm,
             note=36,
             total_bars=4,
             style=kick_style,
-            output_path=out
+            artist_style=active_artist,
+            output_path=out,
         )
-        self.status_var.set(f"OK: Generado Kick {kick_style.upper()} '{out.name}' ({mains + ghosts} hits)")
+        label = ARTIST_STYLES[active_artist]["artist"] if active_artist else kick_style.upper()
+        self.status_var.set(f"OK: Generado Kick {label} '{out.name}' ({mains + ghosts} hits)")
 
     def gen_hats(self):
         bpm, _, _, _, _, _ = self.get_params()
@@ -729,11 +744,14 @@ class AcidGeneratorGUI(tk.Tk):
         active_gma = "driving_lead" if gma_style == "all" else gma_style
         active_rush = "rolling" if rush_style == "all" else rush_style
 
+        artist_key = self._artist_key()
+        active_kick_artist = artist_key if artist_key in ARTIST_STYLES else None
+
         out_gma = namer.path_for(give_me_acid_output_stem(active_gma))
         out1 = namer.path_for(BASS_ROLLING_STEM)
         out2 = namer.path_for(BASS_AGGRESSIVE_STEM)
         out3 = namer.path_for(BASS_BLADE_STEM)
-        out4 = namer.path_for(kick_output_stem(kick_style, 4))
+        out4 = namer.path_for(kick_output_stem(kick_style, 4, artist_style=active_kick_artist))
         out5 = namer.path_for(HAT_STEM)
         out6 = namer.path_for(rush_output_stem(active_rush))
 
@@ -741,11 +759,9 @@ class AcidGeneratorGUI(tk.Tk):
         generate_bass_acid(bpm=bpm, root_note=root_midi, output_path=out1)
         generate_bass_acid_aggressive(bpm=bpm, root_note=root_midi, output_path=out2)
         generate_bass_acid_blade(bpm=bpm, root_note=root_midi, output_path=out3)
-        generate_acid_kick(bpm=bpm, note=36, total_bars=4, style=kick_style, output_path=out4)
+        generate_acid_kick(bpm=bpm, note=36, total_bars=4, style=kick_style, artist_style=active_kick_artist, output_path=out4)
         generate_acid_hat(bpm=bpm, note=42, output_path=out5)
         generate_bass_acid_rush(bpm=bpm, root_note=root_midi, style=active_rush, output_path=out6)
-
-        artist_key = self._artist_key()
         if artist_key == "all":
             for k in ARTIST_STYLES:
                 generate_bass_acid_artist(

@@ -594,6 +594,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.68,
         "fill": "ascend",
         "kick_style": "rolling",
+        "kick_a": "X..gX.g.X..gX.gx",
+        "kick_b": "X..gX.gxX.g.X.rx",
+        "kick_phrase": "ABAB",
+        "kick_gate": (0.58, 0.72, 0.36, 1.05),
         "vel": (127, 96, 62),
         "humanize": 2,
         "desc": "Groove euclidiano de warehouse británico con shuffle 909 (swing 0.10), huecos de respiración y tensión frigia/tritono.",
@@ -620,6 +624,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.82,
         "fill": "linear",
         "kick_style": "hybrid",
+        "kick_a": "X...X..gX...X..x",
+        "kick_b": "X..gX...X..xX...",
+        "kick_phrase": "ABAB",
+        "kick_gate": (0.78, 0.94, 0.48, 1.15),
         "vel": (124, 92, 60),
         "humanize": 2,
         "desc": "Sub-secuencia modular polimétrica (pasos 2-7-12) que esquiva el pulso 1, registro grave profundo sin chillidos rave.",
@@ -646,6 +654,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.50,
         "fill": "burst32",
         "kick_style": "stutter",
+        "kick_a": "Xr.xX..rXr.xX..r",
+        "kick_b": "Xr.xX..rXr.xXrXr",
+        "kick_phrase": "AABB",
+        "kick_gate": (0.32, 0.40, 0.22, 0.85),
         "vel": (127, 104, 70),
         "humanize": 3,
         "desc": "Asalto hardware 303+909 con ratchets de fusa 1/32 ('r'), decay de filtro ultra-corto (gate 0.24) y saltos de doble octava.",
@@ -672,6 +684,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.60,
         "fill": "stutter",
         "kick_style": "rolling",
+        "kick_a": "XggxXggxXggxXggx",
+        "kick_b": "XggxXggrXggxXggr",
+        "kick_phrase": "ABBA",
+        "kick_gate": (0.40, 0.48, 0.26, 0.90),
         "vel": (127, 98, 64),
         "humanize": 2,
         "desc": "Galope psy-techno ('.gxX') con silencio total en los 4 bombos (pasos 1, 5, 9, 13) y empuje acentuado en la 4ª semicorchea.",
@@ -698,6 +714,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.52,
         "fill": "climb",
         "kick_style": "syncopated",
+        "kick_a": "X_..X_..X.X_.x..",
+        "kick_b": "X_..X_.x..X_.X_.",
+        "kick_phrase": "ABAB",
+        "kick_gate": (0.82, 0.98, 0.50, 1.20),
         "vel": (126, 90, 58),
         "humanize": 2,
         "desc": "Arpegio EBM melancólico 3-contra-4 con notas ligadas de varios pasos ('_') y slides expresivos sobre 6ª, 7ª y 9ª.",
@@ -724,6 +744,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.65,
         "fill": "peak",
         "kick_style": "offbeat_push",
+        "kick_a": "X.g.X.g.X.g.X.g.",
+        "kick_b": "X.g.X.g.X.gxX.gX",
+        "kick_phrase": "AABB",
+        "kick_gate": (0.50, 0.62, 0.32, 0.95),
         "vel": (127, 96, 62),
         "humanize": 2,
         "desc": "Rebote limpio en las corcheas a contratiempo (pasos 3, 7, 11, 15) dejando libre el bombo, con pickups fantasma en el compás B.",
@@ -750,6 +774,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.85,
         "fill": "pivot",
         "kick_style": "hybrid",
+        "kick_a": "X_g.X_..X_g.X_..",
+        "kick_b": "X_g.X_..X_g.X_x.",
+        "kick_phrase": "ABAB",
+        "kick_gate": (0.88, 1.12, 0.42, 1.30),
         "vel": (126, 92, 60),
         "humanize": 2,
         "desc": "Pares hipnóticos de semicorcheas sobre nota pedal seguidos de vacíos de dos pasos para el rumble oscuro de KNTXT.",
@@ -776,6 +804,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.72,
         "fill": "slide_run",
         "kick_style": "rolling",
+        "kick_a": "X__...g.X__....g",
+        "kick_b": "X__...g.X__..x..",
+        "kick_phrase": "ABBB",
+        "kick_gate": (0.95, 1.20, 0.46, 1.40),
         "vel": (122, 86, 56),
         "humanize": 3,
         "desc": "Acid analógico líquido a 126 BPM estilo 'Oblivion': solo 3 ataques por compás con ligaduras de 4 pasos ('___') y portamentos profundos.",
@@ -802,6 +834,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.58,
         "fill": "octave_bounce",
         "kick_style": "hybrid",
+        "kick_a": "Xx..Xx..Xx..Xx.g",
+        "kick_b": "Xx..Xx.gXx..Xxx.",
+        "kick_phrase": "AABB",
+        "kick_gate": (0.46, 0.56, 0.30, 0.92),
         "vel": (127, 96, 62),
         "humanize": 2,
         "desc": "Subibaja de octava 'xX.x' en cada tiempo: tónica grave en el pulso, octava acentuada en la 2ª semicorchea y hueco en la 3ª.",
@@ -828,6 +864,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.65,
         "fill": "turnaround",
         "kick_style": "offbeat_push",
+        "kick_a": "X..xX...X.....x.",
+        "kick_b": "X..xX...X...X.xX",
+        "kick_phrase": "ABAB",
+        "kick_gate": (0.66, 0.78, 0.38, 1.08),
         "vel": (127, 94, 60),
         "humanize": 2,
         "desc": "Hook de pregunta y respuesta estilo 'Acid Lick' a 132 BPM: gate staccato (0.32), swing marcado (0.14) y bolsillo de silencio central.",
@@ -854,6 +894,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.58,
         "fill": "acperience",
         "kick_style": "syncopated",
+        "kick_a": "X..X..x.X.x.X...",
+        "kick_b": "X..X..x...X.X.x.",
+        "kick_phrase": "AAAB",
+        "kick_gate": (0.58, 0.72, 0.36, 1.02),
         "vel": (127, 98, 64),
         "humanize": 1,
         "desc": "Funk 303 sincopado estilo 'Acperience 1' (1992): slides ligados que cruzan el pulso ('s_') y saltos psicodélicos de 5ª y 8ª.",
@@ -880,6 +924,10 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "root_bias": 0.48,
         "fill": "stab32",
         "kick_style": "stutter",
+        "kick_a": "X..r..x.X..r.x.r",
+        "kick_b": "X..r..x.X.rx.rX.",
+        "kick_phrase": "ABAB",
+        "kick_gate": (0.24, 0.30, 0.18, 0.75),
         "vel": (127, 106, 72),
         "humanize": 3,
         "desc": "Stabs metálicos de Schranz alemán (gate 0.20) a contratiempo con ametralladoras de fusas 1/32 ('r') y disonancia de semitono/tritono.",
@@ -924,6 +972,30 @@ def validate_rhythm_signature(key: str, cfg: Dict[str, Any]) -> None:
     if not cfg.get("contour"):
         raise ValueError(f"{key}.contour no puede estar vacío")
 
+    # Validar firma de bombo del artista si está definida
+    if "kick_a" in cfg or "kick_b" in cfg:
+        for kcampo in ("kick_a", "kick_b"):
+            kpat = cfg.get(kcampo)
+            if not isinstance(kpat, str) or len(kpat) != 16:
+                raise ValueError(f"{key}.{kcampo} debe tener 16 pasos; tiene {kpat!r}")
+            ksob = set(kpat) - VALID_RHYTHM_SYMBOLS
+            if ksob:
+                raise ValueError(f"{key}.{kcampo} usa símbolos inválidos: {sorted(ksob)}")
+            if not any(c in "xXgsr" for c in kpat):
+                raise ValueError(f"{key}.{kcampo} no tiene ningún golpe")
+            seen_k = False
+            for ch in kpat:
+                if ch in "xXgsr":
+                    seen_k = True
+                elif ch == "_" and not seen_k:
+                    raise ValueError(f"{key}.{kcampo} empieza con ligadura '_' sin golpe previo")
+        kfrase = cfg.get("kick_phrase", "ABAB")
+        if len(kfrase) != 4 or set(kfrase) - {"A", "B"}:
+            raise ValueError(f"{key}.kick_phrase debe ser 4 compases A/B; es {kfrase!r}")
+        kgates = cfg.get("kick_gate")
+        if not kgates or len(kgates) != 4 or any(g <= 0 for g in kgates):
+            raise ValueError(f"{key}.kick_gate debe ser cuatro duraciones positivas; es {kgates!r}")
+
 
 for _k, _c in ARTIST_RHYTHM_PROFILES.items():
     validate_rhythm_signature(_k, _c)
@@ -946,10 +1018,15 @@ def resolve_artist_key(identifier: Optional[str]) -> Optional[str]:
         stem_norm = "".join(ch for ch in cfg["stem"].lower() if ch.isalnum())
         if norm in (key_norm, stem_norm):
             return key
-    # Si es un nombre de archivo con formato YYYYMMDDHHMM_<Tag>_<NN>_...
-    parts = Path(raw).stem.split("_")
-    if len(parts) >= 3 and parts[0].isdigit():
-        return resolve_artist_key(parts[1])
+    # Si es una ruta o nombre compuesto (p. ej. YYYYMMDDHHMM_<Tag>_<NN>_... o Acid_Kick_<Tag>_4Bars)
+    parts = [p for p in Path(raw).stem.split("_") if p and not p.isdigit()]
+    for token in parts:
+        tok_norm = "".join(ch for ch in token.lower() if ch.isalnum())
+        for key, cfg in ARTIST_RHYTHM_PROFILES.items():
+            key_norm = "".join(ch for ch in key if ch.isalnum())
+            stem_norm = "".join(ch for ch in cfg["stem"].lower() if ch.isalnum())
+            if tok_norm in (key_norm, stem_norm):
+                return key
     return None
 
 
@@ -967,15 +1044,16 @@ def get_artist_rhythm_profile(identifier: str) -> Dict[str, Any]:
 def _is_imprintable_companion_stem(stem: str) -> bool:
     """
     True si el nombre de pista corresponde a un clip compañero de kit (GiveMeAcid,
-    Rolling 303, Aggressive, Blade, Rush o HiHat) que debe adoptar el ritmo del artista.
+    Rolling 303, Aggressive, Blade, Rush, Acid_Kick o Acid_HiHat) que debe adoptar el
+    ritmo del artista.
     """
     if not stem:
         return False
     if stem.startswith("BassAcid_Artist_"):
         return False
-    if stem.startswith(("Pad_", "Lead_", "Acid_Kick")):
+    if stem.startswith(("Pad_", "Lead_")):
         return False
-    return stem.startswith(("BassAcid_", "Acid_HiHat"))
+    return stem.startswith(("BassAcid_", "Acid_HiHat", "Acid_Kick"))
 
 
 def _ev(tick: int, offset: int, vel: int, gate: float, slide: bool = False) -> Dict[str, Any]:
@@ -1297,6 +1375,118 @@ def _sanitize_derived_skeleton(skel: str) -> str:
     return "".join(chars)
 
 
+def build_artist_kick_notes(
+    artist_key: str,
+    total_bars: int = 4,
+    note: int = 36,
+    main_vol: int = 127,
+    ghost_vol: int = 78,
+    enable_ghosts: bool = True,
+    enable_fill: bool = True,
+    humanize: bool = True,
+    seed: Optional[int] = None,
+) -> Tuple[List[dict], int, int]:
+    """
+    Construye el patrón de bombo y rumble específico de un artista según su perfil
+    (`kick_a`, `kick_b`, `kick_phrase`, `kick_gate`, `swing` y `fill`) en `ARTIST_RHYTHM_PROFILES`.
+
+    Cada símbolo en `kick_a` / `kick_b`:
+      - 'X': golpe principal de bombo acentuado (velocidad alta, gate de bombo del artista)
+      - 'x': golpe secundario / doble bombo sincopado (velocidad media-alta)
+      - 'g': ghost kick de rumble (velocidad baja-media)
+      - 'r': ratchet de bombo en fusas 1/32 (dos golpes rápidos dentro del paso)
+      - '_': prolonga la cola sub-grave del golpe anterior +1 semicorchea
+      - '.': silencio
+
+    Devuelve `(notes, main_hits, ghost_hits)`.
+    """
+    cfg = get_artist_rhythm_profile(artist_key)
+    kick_a = cfg["kick_a"]
+    kick_b = cfg["kick_b"]
+    phrase = cfg.get("kick_phrase", cfg.get("phrase", "ABAB"))
+    kgates = cfg.get("kick_gate", (0.60, 0.75, 0.38, 1.05))
+    swing = cfg.get("swing", 0.0)
+    max_hum = cfg.get("humanize", 2) if humanize else 0
+    rng = random.Random(seed if seed is not None else (hash(("kick", artist_key, total_bars)) & 0xFFFFFFFF))
+
+    end_tick = total_bars * TICKS_PER_BAR
+    raw_events: List[Dict[str, Any]] = []
+
+    for bar in range(total_bars):
+        bar_idx = bar % 4
+        skel = kick_a if phrase[bar_idx] == "A" else kick_b
+        is_last = enable_fill and ((bar_idx == 3) or (bar == total_bars - 1))
+        limit = 12 if is_last else 16
+
+        bar_events: List[Dict[str, Any]] = []
+        for step in range(limit):
+            ch = skel[step]
+            if ch == ".":
+                continue
+            if ch == "_":
+                if bar_events:
+                    bar_events[-1]["gate"] += 1.0
+                continue
+            if not enable_ghosts and ch in ("g", "r"):
+                continue
+
+            sw = int(round(TICKS_PER_16TH * swing)) if (swing and step % 2 == 1) else 0
+            tick = _step_tick(bar, step) + sw
+
+            if ch == "r":
+                rg = max(0.18, kgates[GATE_X] * 0.65)
+                bar_events.append({"tick": tick, "vel": max(40, ghost_vol + 6), "gate": rg, "is_ghost": True})
+                bar_events.append({"tick": tick + TICKS_PER_32ND, "vel": min(127, ghost_vol + 22), "gate": rg, "is_ghost": True})
+            elif ch == "X":
+                beat_pos = (step // 4) % 4
+                v_drop = (0, 4, 2, 5)[beat_pos]
+                bar_events.append({"tick": tick, "vel": max(105, main_vol - v_drop), "gate": kgates[GATE_ACCENT], "is_ghost": False})
+            elif ch == "x":
+                bar_events.append({"tick": tick, "vel": max(88, min(122, int(main_vol * 0.86))), "gate": kgates[GATE_X], "is_ghost": False})
+            elif ch == "g":
+                bar_events.append({"tick": tick, "vel": max(35, min(100, ghost_vol)), "gate": kgates[GATE_GHOST], "is_ghost": True})
+
+        if is_last:
+            fill_fn = ARTIST_FILLS.get(cfg.get("fill", "ascend"), _fill_ascend)
+            for fev in fill_fn(cfg, bar, rng):
+                is_acc = fev["vel"] >= cfg["vel"][0] - 4
+                if not enable_ghosts and not is_acc:
+                    continue
+                k_vel = max(108, main_vol - 3) if is_acc else max(48, min(104, ghost_vol + 10))
+                k_gate = min(kgates[GATE_ACCENT], fev["gate"]) if is_acc else min(kgates[GATE_X], fev["gate"])
+                bar_events.append({
+                    "tick": fev["tick"],
+                    "vel": k_vel,
+                    "gate": max(0.18, k_gate),
+                    "is_ghost": not is_acc,
+                })
+
+        raw_events.extend(bar_events)
+
+    notes: List[dict] = []
+    for ev in raw_events:
+        t = ev["tick"]
+        v = ev["vel"]
+        if max_hum:
+            t += rng.randint(-max_hum, max_hum)
+            v += rng.randint(-2, 2) if not ev["is_ghost"] else rng.randint(-4, 4)
+        t = max(0, min(end_tick - 1, t))
+        dur = max(15, int(round(TICKS_PER_16TH * ev["gate"])))
+        notes.append({
+            "tick": t,
+            "dur": dur,
+            "note": max(0, min(127, int(note))),
+            "vel": max(1, min(127, int(v))),
+            "is_ghost": ev["is_ghost"],
+            "_artist_kick_built": True,
+        })
+
+    resolve_same_pitch_overlaps(notes)
+    main_hits = sum(1 for n in notes if not n.get("is_ghost"))
+    ghost_hits = sum(1 for n in notes if n.get("is_ghost"))
+    return notes, main_hits, ghost_hits
+
+
 def imprint_artist_rhythm(
     notes: List[dict],
     artist_key: str,
@@ -1308,8 +1498,8 @@ def imprint_artist_rhythm(
     Imprime la firma rítmica investigada del artista sobre una lista de notas MIDI (in-place).
 
     Conserva el registro y la paleta de alturas de la pista original (`GiveMeAcid`,
-    `Rolling_303`, `Aggressive_Verknipt`, `Blade`, `Rush` o `Acid_HiHat`), pero reemplaza
-    su rejilla de tiempo, duraciones (gates/ligaduras/ratchets 1/32), acentos y swing
+    `Rolling_303`, `Aggressive_Verknipt`, `Blade`, `Rush`, `Acid_Kick` o `Acid_HiHat`), pero
+    reemplaza su rejilla de tiempo, duraciones (gates/ligaduras/ratchets 1/32), acentos y swing
     por una variante propia del artista.
     """
     if not notes:
@@ -1322,6 +1512,20 @@ def imprint_artist_rhythm(
     max_onset = max(n["tick"] for n in notes)
     total_bars = max(1, int(max_onset // TICKS_PER_BAR) + 1)
     end_tick = total_bars * TICKS_PER_BAR
+
+    # Caso 0: Kick -> usa la firma de bombo dedicada del artista (kick_a / kick_b)
+    if "kick" in tname:
+        if notes and notes[0].get("_artist_kick_built"):
+            return notes
+        kick_note = notes[0]["note"]
+        rebuilt_kicks, _, _ = build_artist_kick_notes(
+            artist_key=artist_key,
+            total_bars=total_bars,
+            note=kick_note,
+            seed=seed,
+        )
+        notes[:] = rebuilt_kicks
+        return notes
 
     # Caso 1: Hi-Hats -> adapta densidad, swing y ratchets 1/32 al groove del artista
     if "hihat" in tname or "hat" in tname:

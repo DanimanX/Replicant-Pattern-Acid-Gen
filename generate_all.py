@@ -210,13 +210,18 @@ def generate_full_kit(
         print(f"  [{idx}/{total_tracks}] {b3_out.name} ({b3_notes} notas)")
         idx += 1
 
-        # 5. Acid Kick (Hard Techno dinámico según estilo)
-        k_out = resolve_output(kick_output_stem(kick_style, 4), suffix, output_dir, ts, use_timestamp, namer)
+        # 5. Acid Kick (Hard Techno dinámico según artista o estilo)
+        active_kick_artist = artist_style if (include_artist and artist_style in ARTIST_STYLES) else None
+        k_out = resolve_output(
+            kick_output_stem(kick_style, 4, artist_style=active_kick_artist),
+            suffix, output_dir, ts, use_timestamp, namer
+        )
         k_paths, k_main, k_ghost = generate_acid_kick(
             bpm=bpm,
             note=36,
             total_bars=4,
             style=kick_style,
+            artist_style=active_kick_artist,
             output_path=k_out
         )
         print(f"  [{idx}/{total_tracks}] {k_out.name} ({k_main + k_ghost} hits)")

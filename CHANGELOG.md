@@ -19,8 +19,13 @@ y entre varios estilos del catálogo seguían pareciéndose porque:
   esqueletos A/B con símbolos extendidos (`_` ligadura multi-paso y `r` ratchet de fusa 1/32),
   motivos deterministas (`motif_a` / `motif_b`), swing, gates diferenciados y `kick_style`.
 - **Motor rítmico centralizado en `midi_core.py`**: `validate_rhythm_signature()`,
-  `render_skeleton_bar()`, `build_artist_rhythm_events()`, `ARTIST_FILLS`,
-  `imprint_artist_rhythm()` y `gate_mask()`.
+  `render_skeleton_bar()`, `build_artist_rhythm_events()`, `build_artist_kick_notes()`,
+  `ARTIST_FILLS`, `imprint_artist_rhythm()` y `gate_mask()`.
+- **Firmas dedicadas de `Acid_Kick` por artista (`kick_a`, `kick_b`, `kick_phrase`, `kick_gate`)**:
+  cada artista tiene ahora su propio esqueleto de bombo y rumble en `midi_core.py` y en
+  `acid_kick_pattern.py` (`--artist <clave|all>`, `--report`), pasando de compartir el mismo
+  4x4 genérico a 12 patrones de bombo únicos (de 16 golpes con sub-boom largo `232t` en Boston 168
+  a 64–69 golpes con ratchets 1/32 y psy-gallop en 999999999 y Sara Landry).
 - **Impresión rítmica automática en kits de artista (`KitNamer` + `add_notes_to_track`)**:
   al generar un kit para un artista, las pistas compañeras (`01_GiveMeAcid`, `02_Rolling_303`,
   `03_Aggressive`, `04_Blade`, `05_Acid_Kick`, `06_Acid_HiHat`, `07_Rush`) adoptan variaciones
