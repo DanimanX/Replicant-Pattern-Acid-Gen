@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """
-generate_all.py - Generador maestro de secuencias MIDI Acid Techno para Bitwig Studio.
-Genera el kit completo o patrones individuales y los exporta directamente a la biblioteca de Bitwig.
+generate_all.py - Generador maestro de Replicant Pattern Acid Gen (Bitwig Studio y REAPER).
+Genera el kit completo o patrones individuales y los exporta a las carpetas de Bitwig Studio y/o REAPER.
 Soporta detección y configuración por sistema operativo (macOS / Linux / Windows).
 
 Uso:
     python3 generate_all.py
     python3 generate_all.py --bpm 135 --root 46 --variations 1
     python3 generate_all.py --bpm 155 --root 50 --variations 3
+    python3 generate_all.py --daw reaper
     python3 generate_all.py --configure
-    python3 generate_all.py --clips-dir "/ruta/personalizada"
+    python3 generate_all.py --bitwig-dir "/ruta" --reaper-dir "/ruta"
 """
 
 import sys
@@ -22,8 +23,11 @@ sys.path.insert(0, str(SCRIPT_DIR))
 from midi_core import (
     get_current_os,
     get_os_display_name,
-    get_bitwig_library_dir,
-    set_bitwig_library_dir,
+    get_library_dir,
+    set_library_dir,
+    get_active_daws,
+    set_active_daws,
+    DAWS,
     prompt_and_configure_clips_dir,
     note_name_to_midi,
     get_timestamp_prefix,
@@ -58,7 +62,8 @@ def generate_full_kit(
     root_midi: int = 50,
     variations: int = 1,
     use_timestamp: bool = True,
-    custom_clips_dir: str = None,
+    bitwig_dir: str = None,
+    reaper_dir: str = None,
     kick_style: str = "hybrid",
     include_rush: bool = True,
     rush_style: str = "rolling",
@@ -68,24 +73,27 @@ def generate_full_kit(
     output_dir = SCRIPT_DIR / "output"
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    if custom_clips_dir:
-        set_bitwig_library_dir(custom_clips_dir)
+    if bitwig_dir:
+        set_library_dir("bitwig", bitwig_dir)
+    if reaper_dir:
+        set_library_dir("reaper", reaper_dir)
 
-    active_clips_dir = get_bitwig_library_dir()
     os_name = get_current_os()
     os_display = get_os_display_name(os_name)
 
     total_tracks = 5 + (1 if include_rush else 0) + (1 if include_give_me_acid else 0)
 
     print("=" * 68)
-    print("   GENERADOR ACID TECHNO MIDI PARA BITWIG STUDIO")
+    print("   REPLICANT PATTERN ACID GEN")
     print("=" * 68)
     print(f"Sistema Operativo: {os_display} ({os_name})")
     print(f"Tempo: {bpm} BPM | Nota Raíz: {root_midi} | Variaciones: {variations}")
     print(f"Pistas por kit:    {total_tracks}")
     print(f"Estilo de Kick:    {kick_style.upper()} (Compases de 4 dinámicos)")
     print(f"Destino local:     {output_dir}")
-    print(f"Destino Bitwig:    {active_clips_dir}\n")
+    for daw in get_active_daws():
+        print(f"Destino {DAWS[daw] + ':':<15}{get_library_dir(daw)}")
+    print()
 
     for v in range(1, variations + 1):
         suffix = f"_var{v}" if variations > 1 else ""
@@ -176,14 +184,16 @@ def generate_full_kit(
             print()
 
     print("[COMPLETADO] Todos los clips MIDI están disponibles:")
-    print(f"  1. En Bitwig Studio: Abre el navegador lateral -> 'My Library' / 'Clips' -> 'Acid_Sequences'")
-    print(f"     (Ruta en disco: {active_clips_dir})")
-    print(f"  2. En el explorador de archivos: {output_dir}")
+    if "bitwig" in get_active_daws():
+        print("  • Bitwig Studio: navegador lateral -> 'My Library' / 'Clips' -> 'Acid_Sequences'")
+    if "reaper" in get_active_daws():
+        print("  • REAPER: Media Explorer (View -> Media explorer) -> carpeta 'Acid_Sequences'")
+    print(f"  • Copia local: {output_dir}")
     print("=" * 68)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generador completo de secuencias MIDI Acid para Bitwig Studio")
+    parser = argparse.ArgumentParser(description="Replicant Pattern Acid Gen: kit completo para Bitwig Studio y REAPER")
     parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
     parser.add_argument("--root", type=str, default="50", help="Nota raíz MIDI o nombre (default: 50 / D3)")
     parser.add_argument("--variations", type=int, default=1, help="Número de variaciones a generar (default: 1)")
@@ -198,13 +208,20 @@ def main():
                         choices=["rolling", "melodic_hook", "octave_screamer", "climax_drop"],
                         help="Estilo para BassAcid Rush (KI/KI 1:17:04): rolling, melodic_hook, octave_screamer, climax_drop")
     parser.add_argument("--no-rush", action="store_true", help="Omitir generación del patrón BassAcid Rush")
-    parser.add_argument("--configure", action="store_true", help="Preguntar y configurar la carpeta de Bitwig Clips para el SO actual")
-    parser.add_argument("--clips-dir", type=str, default=None, help="Especificar una ruta personalizada para los Clips de Bitwig")
+    parser.add_argument("--configure", action="store_true", help="Preguntar y configurar las carpetas de clips de cada DAW")
+    parser.add_argument("--daw", choices=[*DAWS, "both"], default=None,
+                        help="DAW de destino en esta ejecución (default: lo guardado en daw_config.json)")
+    parser.add_argument("--bitwig-dir", "--clips-dir", dest="bitwig_dir", default=None, help="Carpeta de clips de Bitwig (se guarda)")
+    parser.add_argument("--reaper-dir", default=None, help="Carpeta de clips de REAPER (se guarda)")
 
     args = parser.parse_args()
 
+    if args.daw:
+        set_active_daws(list(DAWS) if args.daw == "both" else [args.daw])
+
     if args.configure:
-        prompt_and_configure_clips_dir()
+        for daw in get_active_daws():
+            prompt_and_configure_clips_dir(daw)
         return
 
     try:
@@ -216,7 +233,8 @@ def main():
         bpm=args.bpm,
         root_midi=root_midi,
         variations=args.variations,
-        custom_clips_dir=args.clips_dir,
+        bitwig_dir=args.bitwig_dir,
+        reaper_dir=args.reaper_dir,
         kick_style=args.kick_style,
         include_rush=(not args.no_rush),
         rush_style=args.rush_style,

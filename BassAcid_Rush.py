@@ -388,7 +388,7 @@ def generate_bass_acid_rush(
         output_dir = SCRIPT_DIR / "output"
         output_path = build_timestamped_filename(seq_name, directory=output_dir)
 
-    saved_paths = seq.save(output_path, copy_to_bitwig=True)
+    saved_paths = seq.save(output_path, copy_to_daws=True)
     return saved_paths, notes_placed
 
 

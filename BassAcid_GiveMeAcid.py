@@ -426,7 +426,7 @@ def generate_bass_acid_give_me_acid(
         output_dir = SCRIPT_DIR / "output"
         output_path = build_timestamped_filename(seq_name, directory=output_dir)
 
-    saved_paths = seq.save(output_path, copy_to_bitwig=True)
+    saved_paths = seq.save(output_path, copy_to_daws=True)
     return saved_paths, notes_placed
 
 
@@ -459,7 +459,7 @@ def generate_all_give_me_acid_variations(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generador de Bass Acid estilo Marie Vaunt & A*S*Y*S - 'Give Me Acid' @ 135 BPM para Bitwig"
+        description="Generador de Bass Acid estilo Marie Vaunt & A*S*Y*S - 'Give Me Acid' @ 135 BPM para Bitwig y REAPER"
     )
     parser.add_argument("--bpm", type=float, default=135.0, help="Tempo en BPM (default: 135.0)")
     parser.add_argument("--root", type=str, default="Bb2", help="Nota raíz MIDI o nombre (default: Bb2 / 46)")

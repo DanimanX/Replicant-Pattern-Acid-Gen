@@ -1,11 +1,11 @@
-# Bitwig Studio — Generador de Secuencias MIDI Acid Techno (155 BPM)
+# Replicant Pattern Acid Gen
 
-Scripts que generan clips `.mid` de bajo ácido, bombo y hi-hats para **Bitwig Studio** (SMF formato 0, 480 PPQ).
+Generador de secuencias MIDI Acid Techno (bajo ácido, bombo y hi-hats) para **Bitwig Studio** y **REAPER** (SMF formato 0, 480 PPQ).
 
-Cada script escribe el clip en dos sitios:
+Cada script escribe el clip en:
 
 1. **`output/`** (local).
-2. **Biblioteca de Bitwig** (`.../Library/Clips/Acid_Sequences/`), visible al instante en el navegador lateral (*Clips* → *Acid_Sequences*).
+2. La carpeta `Acid_Sequences` de **cada DAW activo** (por defecto, los dos).
 
 El nombre sigue el formato `YYYYMMDDHHMM_<nombre>.mid`: **un archivo por script**. Si repites dentro del mismo minuto, se sobrescribe.
 
@@ -23,7 +23,7 @@ El nombre sigue el formato `YYYYMMDDHHMM_<nombre>.mid`: **un archivo por script*
 | [`acid_kick_pattern.py`](acid_kick_pattern.py) | **Kick Hard Techno** de 4 compases: fraseo evolutivo, humanización, ghost/rumble y 6 estilos (ver abajo). |
 | [`acid_hat_pattern.py`](acid_hat_pattern.py) | **Hi-Hats Rave**: offbeats abiertos, galope de semicorcheas con swing y redobles en compases 2 y 4. |
 | [`generate_all.py`](generate_all.py) | **Generador maestro**: el kit completo de 7 clips de una sola vez. |
-| [`gui_generator.py`](gui_generator.py) | **GUI (tkinter)**: selector de estilo de bajo con auto-ajuste de BPM/tónica, botones por patrón, kit completo y carpeta de Clips. |
+| [`gui_generator.py`](gui_generator.py) | **GUI (tkinter)**: selector de estilo de bajo con auto-ajuste de BPM/tónica, botones por patrón, kit completo y selección de DAW y carpetas. |
 
 ---
 
@@ -40,6 +40,7 @@ python3 gui_generator.py
 ```bash
 python3 generate_all.py
 python3 generate_all.py --bpm 155 --root 50 --kick-style stutter --variations 3
+python3 generate_all.py --daw reaper                # solo REAPER (bitwig | reaper | both)
 ```
 
 **Patrones individuales**
@@ -73,24 +74,31 @@ La raíz por defecto es **MIDI 50 = D3**, afinada con el kick en Re.
 
 ---
 
-## Carpeta de Clips (multiplataforma)
+## DAWs y carpetas (multiplataforma)
 
-Se resuelve por SO desde [`bitwig_config.json`](bitwig_config.json), sin conflictos al sincronizar entre máquinas:
+Se resuelven por DAW y SO desde [`daw_config.json`](daw_config.json):
 
-| SO | Ruta por defecto |
-|---|---|
-| macOS | `~/Documents/Bitwig Studio/Library/Clips/Acid_Sequences/` |
-| Linux | `~/Bitwig Studio/Library/Clips/Acid_Sequences/` (o `~/Documents/...` si existe) |
-| Windows | `~/Documents/Bitwig Studio/Library/Clips/Acid_Sequences/` |
+| DAW | macOS / Windows | Linux |
+|---|---|---|
+| Bitwig Studio | `~/Documents/Bitwig Studio/Library/Clips/Acid_Sequences/` | `~/Bitwig Studio/Library/Clips/Acid_Sequences/` (o `~/Documents/...` si existe) |
+| REAPER | `~/Documents/REAPER Media/Acid_Sequences/` | `~/Documents/REAPER Media/Acid_Sequences/` |
 
-Para cambiarla: botón **"Cambiar…"** en la GUI, `python3 generate_all.py --configure`, o `--clips-dir "/ruta"`.
+- **DAWs activos**: casillas de la GUI (quedan guardadas), clave `"daws"` en `daw_config.json`, o `--daw` en `generate_all.py` (solo esa ejecución).
+- **Carpetas**: botón **"Cambiar…"** en la GUI, `python3 generate_all.py --configure`, `--bitwig-dir` / `--reaper-dir`, o las variables `BITWIG_CLIPS_DIR` / `REAPER_CLIPS_DIR`.
 
 ---
 
-## Cómo usar los clips en Bitwig
+## Cómo usar los clips
+
+**Bitwig Studio**
 
 1. Navegador lateral → **Clips / My Library** → **Acid_Sequences**.
 2. Arrastra el `.mid` a una pista de instrumento (*Arranger* o *Clip Launcher*).
+
+**REAPER**
+
+1. **View → Media explorer** y navega a `Documents/REAPER Media/Acid_Sequences` (clic derecho en la carpeta para añadirla a los accesos directos).
+2. Arrastra el `.mid` a una pista con tu sinte. Si REAPER pregunta por el mapa de tempo, impórtalo solo si quieres que el proyecto adopte el BPM del clip.
 
 > **Slides y acentos 303**
 > - **Slides**: se codifican como solapamiento *legato* (>100% del paso). En sintes como ABL3, Phoscyon 2, Arturia Acid V, Roland TB-303 o Polymer (mono + Glide) activan el portamento.
@@ -102,5 +110,6 @@ Para cambiarla: botón **"Cambiar…"** en la GUI, `python3 generate_all.py --co
 
 - **Dependencias**: solo la librería estándar de Python 3 ([`midi_core.py`](midi_core.py) no importa nada externo); la GUI necesita `tkinter`.
 - **Salida MIDI**: SMF formato 0, una pista, 480 PPQ, canal 1 (índice 0).
-- **Config perezosa**: importar `midi_core` no lee ni escribe `bitwig_config.json`; la ruta se resuelve al usarla.
+- **Config perezosa**: importar `midi_core` no lee ni escribe `daw_config.json`; las rutas se resuelven al usarlas.
+- **Longitud del clip**: cada `.mid` mide compases exactos para que el loop cuadre; un slide en el último paso se recorta en ese límite.
 - **Aleatoriedad**: los scripts de bajo (`BassAcid.py`, `BassAcid_Aggressive.py`, `BassAcid_Blade.py`, `BassAcid_Rush.py`) generan una variación distinta en cada ejecución y sobrescriben el clip. Usa `--seed <n>` (donde exista) para reproducir una toma concreta.

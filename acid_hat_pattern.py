@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-acid_hat_pattern.py - Generador de Hi-Hats estilo Hard Acid Techno / Rave para Bitwig Studio.
+acid_hat_pattern.py - Generador de Hi-Hats estilo Hard Acid Techno / Rave para Bitwig Studio y REAPER.
 Genera contratiempos marcados (offbeats), rolling galopante de semicorcheas con dinámica y swing/micro-delay,
 más redobles de fill en los compases 2 y 4.
 
@@ -40,7 +40,7 @@ def generate_acid_hat(
     enable_fills: bool = True,
     seed: int = None,
     output_path: str = None,
-    channel: int = 0,  # Canal 0 (Canal 1 en DAW) para máxima compatibilidad con VSTs y Bitwig
+    channel: int = 0,  # Canal 0 (Canal 1 en DAW) para máxima compatibilidad con VSTs y DAWs
 ):
     if seed is not None:
         random.seed(seed)
@@ -104,12 +104,12 @@ def generate_acid_hat(
         output_dir = SCRIPT_DIR / "output"
         output_path = build_timestamped_filename(DEFAULT_OUTPUT_STEM, directory=output_dir)
 
-    saved = seq.save(output_path, copy_to_bitwig=True)
+    saved = seq.save(output_path, copy_to_daws=True)
     return saved, hits_count
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generador de Hi-Hats Acid Rave para Bitwig")
+    parser = argparse.ArgumentParser(description="Generador de Hi-Hats Acid Rave para Bitwig y REAPER")
     parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
     parser.add_argument("--note", type=str, default="42", help="Nota MIDI del Hi-Hat (default: 42 / F#1)")
     parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")

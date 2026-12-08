@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-acid_kick_pattern.py - Generador de Kick dinámico estilo Hard Techno / Acid para Bitwig Studio.
+acid_kick_pattern.py - Generador de Kick dinámico estilo Hard Techno / Acid para Bitwig Studio y REAPER.
 Permite generar frases estructuradas en compases de 4 con múltiples variaciones de Hard Techno:
 - Rolling Rumble (Hard Techno moderno / Klangkuenstler / Verknipt)
 - Industrial Sincopado (Kicks dobles y acentos cruzados)
@@ -224,12 +224,12 @@ def generate_acid_kick(
         out_name = default_output_stem(style_clean, total_bars)
         output_path = build_timestamped_filename(out_name, directory=output_dir)
 
-    saved_paths = seq.save(output_path, copy_to_bitwig=True)
+    saved_paths = seq.save(output_path, copy_to_daws=True)
     return saved_paths, main_hits, ghost_hits
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generador de Kick Hard Techno dinámico (compases de 4) para Bitwig Studio")
+    parser = argparse.ArgumentParser(description="Generador de Kick Hard Techno dinámico (compases de 4) para Bitwig Studio y REAPER")
     parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
     parser.add_argument("--note", type=str, default="36", help="Nota MIDI del Kick (default: 36 / C1)")
     parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")

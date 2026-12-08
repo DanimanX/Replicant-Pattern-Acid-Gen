@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-BassAcid.py - Generador de línea de bajo estilo Hard Acid / Rolling 303 para Bitwig Studio.
+BassAcid.py - Generador de línea de bajo estilo Hard Acid / Rolling 303 para Bitwig Studio y REAPER.
 Genera groove hipnótico con slides (legato overlap para emuladores 303 y sintes VST) y acentos de velocidad.
 
 Uso:
@@ -122,12 +122,12 @@ def generate_bass_acid(
         output_dir = SCRIPT_DIR / "output"
         output_path = build_timestamped_filename(DEFAULT_OUTPUT_STEM, directory=output_dir)
 
-    saved = seq.save(output_path, copy_to_bitwig=True)
+    saved = seq.save(output_path, copy_to_daws=True)
     return saved, notes_placed
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generador de BassAcid (Rolling 303) para Bitwig")
+    parser = argparse.ArgumentParser(description="Generador de BassAcid (Rolling 303) para Bitwig y REAPER")
     parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
     parser.add_argument("--root", type=str, default="50", help="Nota raíz MIDI o nombre (default: 50 / D3)")
     parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")

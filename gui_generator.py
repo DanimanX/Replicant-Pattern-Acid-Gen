@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-gui_generator.py - Interfaz gráfica de escritorio para generar secuencias MIDI Acid para Bitwig Studio.
+gui_generator.py - Interfaz gráfica de Replicant Pattern Acid Gen (Bitwig Studio y REAPER).
 Permite generar con un solo clic patrones de bajo 303, agresivo, Blade (16 notas), Rush (KI/KI),
 Give Me Acid (Marie Vaunt & A*S*Y*S @ 135 BPM), bombos y hi-hats.
-Soporta selector de estilos con auto-ajuste de BPM/Tónica y configuración de carpeta de Clips multiplataforma.
+Soporta selector de estilos con auto-ajuste de BPM/Tónica y selección de DAW de destino y carpetas multiplataforma.
 """
 
 import sys
@@ -17,8 +17,11 @@ sys.path.insert(0, str(SCRIPT_DIR))
 from midi_core import (
     get_current_os,
     get_os_display_name,
-    get_bitwig_library_dir,
-    set_bitwig_library_dir,
+    get_library_dir,
+    set_library_dir,
+    get_active_daws,
+    set_active_daws,
+    DAWS,
     open_folder,
     get_timestamp_prefix,
     build_timestamped_filename,
@@ -49,12 +52,11 @@ class AcidGeneratorGUI(tk.Tk):
         self.os_name = get_current_os()
         self.os_display = get_os_display_name(self.os_name)
 
-        self.title(f"Bitwig Acid MIDI Generator [{self.os_display}] - by DanimanX")
-        self.geometry("720x780")
-        self.minsize(680, 720)
+        self.title(f"Replicant Pattern Acid Gen [{self.os_display}] - by DanimanX")
+        self.geometry("760x820")
+        self.minsize(740, 760)
         self.configure(bg="#1E1E1E")
 
-        self.clips_dir_path = get_bitwig_library_dir()
         self.setup_ui()
 
     def setup_ui(self):
@@ -63,7 +65,7 @@ class AcidGeneratorGUI(tk.Tk):
         header.pack(fill="x")
         title_lbl = tk.Label(
             header,
-            text=f"BITWIG ACID MIDI GENERATOR  •  {self.os_display.upper()}",
+            text=f"REPLICANT PATTERN ACID GEN  •  {self.os_display.upper()}",
             bg="#FF6600",
             fg="#FFFFFF",
             font=("Helvetica", 14, "bold")
@@ -73,10 +75,10 @@ class AcidGeneratorGUI(tk.Tk):
         main_frame = tk.Frame(self, bg="#1E1E1E", padx=20, pady=10)
         main_frame.pack(fill="both", expand=True)
 
-        # 1. Configuración de Carpeta Bitwig Clips (Multiplataforma)
+        # 1. DAWs de destino y sus carpetas
         folder_frame = tk.LabelFrame(
             main_frame,
-            text=f" Carpeta Bitwig Clips ({self.os_display}) ",
+            text=f" Destinos de exportación ({self.os_display}) ",
             bg="#282828",
             fg="#FF6600",
             font=("Helvetica", 9, "bold"),
@@ -84,28 +86,49 @@ class AcidGeneratorGUI(tk.Tk):
             pady=8
         )
         folder_frame.pack(fill="x", pady=(0, 10))
+        folder_frame.grid_columnconfigure(1, weight=1)
 
-        self.clips_dir_var = tk.StringVar(value=str(self.clips_dir_path))
-        clips_entry = tk.Entry(
-            folder_frame,
-            textvariable=self.clips_dir_var,
-            bg="#333333",
-            fg="#00FFCC",
-            font=("Monospace", 9),
-            readonlybackground="#333333",
-            state="readonly"
-        )
-        clips_entry.pack(side="left", fill="x", expand=True, padx=(0, 8))
+        active = get_active_daws()
+        self.daw_vars = {}
+        self.dir_vars = {}
+        for row, (daw, name) in enumerate(DAWS.items()):
+            self.daw_vars[daw] = tk.BooleanVar(value=daw in active)
+            tk.Checkbutton(
+                folder_frame,
+                text=name,
+                variable=self.daw_vars[daw],
+                bg="#282828",
+                fg="#E0E0E0",
+                selectcolor="#333333",
+                activebackground="#282828",
+                activeforeground="#FFFFFF",
+                command=lambda d=daw: self.on_daw_toggled(d)
+            ).grid(row=row, column=0, sticky="w", pady=2)
 
-        change_btn = tk.Button(
-            folder_frame,
-            text="Cambiar...",
-            bg="#444444",
-            fg="#FFFFFF",
-            font=("Helvetica", 8, "bold"),
-            command=self.choose_clips_dir
-        )
-        change_btn.pack(side="right")
+            self.dir_vars[daw] = tk.StringVar(value=str(get_library_dir(daw)))
+            tk.Entry(
+                folder_frame,
+                textvariable=self.dir_vars[daw],
+                bg="#333333",
+                fg="#00FFCC",
+                font=("Monospace", 9),
+                readonlybackground="#333333",
+                state="readonly"
+            ).grid(row=row, column=1, sticky="ew", padx=8)
+
+            tk.Button(
+                folder_frame,
+                text="Cambiar...",
+                font=("Helvetica", 8, "bold"),
+                command=lambda d=daw: self.choose_clips_dir(d)
+            ).grid(row=row, column=2)
+
+            tk.Button(
+                folder_frame,
+                text="📁 Abrir",
+                font=("Helvetica", 8),
+                command=lambda d=daw: self.open_daw_folder(d)
+            ).grid(row=row, column=3, padx=(4, 0))
 
         # 2. Controles de Parámetros Globales y Selectores de Estilo
         params_frame = tk.LabelFrame(
@@ -319,18 +342,8 @@ class AcidGeneratorGUI(tk.Tk):
         )
         all_btn.pack(fill="x", pady=(0, 6))
 
-        folder_btn = tk.Button(
-            bottom_frame,
-            text=f"📁 Abrir Carpeta de Bitwig Clips ({self.os_display})",
-            bg="#2A2A2A",
-            fg="#CCCCCC",
-            font=("Helvetica", 9),
-            command=self.open_bitwig_folder
-        )
-        folder_btn.pack(side="left")
-
         # Barra de estado
-        self.status_var = tk.StringVar(value=f"Listo para {self.os_display}. Los archivos se guardan en tu biblioteca de Bitwig.")
+        self.status_var = tk.StringVar(value=f"Listo para {self.os_display}. Elige arriba los DAWs de destino.")
         status_bar = tk.Label(
             self,
             textvariable=self.status_var,
@@ -367,20 +380,31 @@ class AcidGeneratorGUI(tk.Tk):
             self.root_var.set("50 (D3 / Re)")
             self.status_var.set("Estilo 'Blade' seleccionado: Tempo ajustado a 155 BPM | Tónica D3")
 
-    def choose_clips_dir(self):
-        """Permite al usuario seleccionar interactivamente la carpeta de clips de Bitwig."""
-        initial_dir = str(self.clips_dir_path.parent if self.clips_dir_path.exists() else Path.home())
+    def on_daw_toggled(self, daw):
+        """Guarda la selección de DAWs; siempre debe quedar al menos uno."""
+        selected = [d for d, var in self.daw_vars.items() if var.get()]
+        if not selected:
+            self.daw_vars[daw].set(True)
+            self.status_var.set("Debe quedar al menos un DAW de destino.")
+            return
+        set_active_daws(selected, persist=True)
+        self.status_var.set("Exportando a: " + ", ".join(DAWS[d] for d in selected))
+
+    def choose_clips_dir(self, daw):
+        """Permite elegir la carpeta de clips de un DAW."""
+        current = get_library_dir(daw)
         new_dir = filedialog.askdirectory(
-            title=f"Seleccionar Carpeta de Clips para {self.os_display}",
-            initialdir=initial_dir
+            title=f"Carpeta de clips para {DAWS[daw]}",
+            initialdir=str(current.parent if current.exists() else Path.home())
         )
         if new_dir:
-            target = Path(new_dir) / "Acid_Sequences" if not new_dir.endswith("Acid_Sequences") else Path(new_dir)
+            target = Path(new_dir)
+            if target.name != "Acid_Sequences":
+                target = target / "Acid_Sequences"
             target.mkdir(parents=True, exist_ok=True)
-            set_bitwig_library_dir(target, os_name=self.os_name, confirmed=True)
-            self.clips_dir_path = target
-            self.clips_dir_var.set(str(target))
-            self.status_var.set(f"✔ Ruta actualizada para {self.os_display}: {target}")
+            set_library_dir(daw, target)
+            self.dir_vars[daw].set(str(get_library_dir(daw)))
+            self.status_var.set(f"✔ Ruta de {DAWS[daw]}: {target}")
 
     def _safe(self, action, label):
         """Envuelve un callback del generador capturando errores y reportándolos en la UI."""
@@ -511,10 +535,9 @@ class AcidGeneratorGUI(tk.Tk):
 
         self.status_var.set(f"OK: ¡Kit completo (7 pistas con Give Me Acid y Rush) generado con prefijo {ts}!")
 
-    def open_bitwig_folder(self):
+    def open_daw_folder(self, daw):
         try:
-            self.clips_dir_path.mkdir(parents=True, exist_ok=True)
-            open_folder(self.clips_dir_path)
+            open_folder(get_library_dir(daw))
         except Exception as e:
             messagebox.showerror("Error", f"No se pudo abrir la carpeta: {e}")
 

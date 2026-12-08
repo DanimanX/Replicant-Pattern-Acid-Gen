@@ -30,7 +30,7 @@ Qué genera este script
 huecos, acentos en los 4 pulsos, espiral final) y varían las notas de relleno, los stabs y la
 espiral. Usa `--seed` para congelar y reproducir una toma concreta.
 
-Como el bajo ocupa las 16 semicorcheas, en Bitwig conviene **sidechainear el bajo contra el
+Como el bajo ocupa las 16 semicorcheas, en el DAW conviene **sidechainear el bajo contra el
 bombo** (o dejar que el kick mande) para que el 4x4 no se embarre.
 
 Uso:
@@ -188,7 +188,7 @@ def _resolve_notes(motif: tuple, root_note: int, total_bars: int) -> List[dict]:
 def generate_bass_acid_blade(
     bpm: float = 155.0,
     root_note: int = 50,   # D3 (MIDI 50)
-    total_bars: int = 1,   # 1 compás = 16 notas (el motivo); el clip hace loop en Bitwig
+    total_bars: int = 1,   # 1 compás = 16 notas (el motivo); el clip hace loop en el DAW
     seed: int = None,      # None = variación aleatoria; entero = toma reproducible
     output_path: str = None
 ) -> Tuple[List[Path], int]:
@@ -214,13 +214,13 @@ def generate_bass_acid_blade(
         output_dir = SCRIPT_DIR / "output"
         output_path = build_timestamped_filename(DEFAULT_OUTPUT_STEM, directory=output_dir)
 
-    saved_paths = seq.save(output_path, copy_to_bitwig=True)
+    saved_paths = seq.save(output_path, copy_to_daws=True)
     return saved_paths, len(notes)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generador de línea de bajo ácido de 16 notas estilo Blade (acid techno) para Bitwig"
+        description="Generador de línea de bajo ácido de 16 notas estilo Blade (acid techno) para Bitwig y REAPER"
     )
     parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
     parser.add_argument("--root", type=str, default="50", help="Nota raíz MIDI o nombre (default: 50 / D3)")

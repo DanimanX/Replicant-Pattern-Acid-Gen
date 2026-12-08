@@ -1,0 +1,32 @@
+{
+  "_comentario": "Destinos de exportación por DAW y sistema operativo (macOS / Linux / Windows)",
+  "daws": ["bitwig", "reaper"],
+  "bitwig": {
+    "darwin": {
+      "clips_dir": "~/Documents/Bitwig Studio/Library/Clips/Acid_Sequences",
+      "confirmed": true
+    },
+    "linux": {
+      "clips_dir": "~/Bitwig Studio/Library/Clips/Acid_Sequences",
+      "confirmed": true
+    },
+    "windows": {
+      "clips_dir": "~/Documents/Bitwig Studio/Library/Clips/Acid_Sequences",
+      "confirmed": false
+    }
+  },
+  "reaper": {
+    "darwin": {
+      "clips_dir": "~/Documents/REAPER Media/Acid_Sequences",
+      "confirmed": true
+    },
+    "linux": {
+      "clips_dir": "~/Documents/REAPER Media/Acid_Sequences",
+      "confirmed": true
+    },
+    "windows": {
+      "clips_dir": "~/Documents/REAPER Media/Acid_Sequences",
+      "confirmed": false
+    }
+  }
+}
