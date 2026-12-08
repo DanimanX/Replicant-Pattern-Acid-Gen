@@ -116,13 +116,13 @@ def generate_acid_hat(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generador de Hi-Hats Acid Rave para Bitwig y REAPER")
-    parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
-    parser.add_argument("--note", type=str, default="42", help="Nota MIDI del Hi-Hat (default: 42 / F#1)")
-    parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")
-    parser.add_argument("--no-rolling", action="store_true", help="Desactivar semicorcheas rolling (dejar solo offbeats)")
-    parser.add_argument("--no-fills", action="store_true", help="Desactivar redobles de fill")
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para el archivo .mid")
+    parser = argparse.ArgumentParser(description="Acid Rave hi-hat generator for Bitwig and REAPER")
+    parser.add_argument("--bpm", type=float, default=155.0, help="Tempo in BPM (default: 155.0)")
+    parser.add_argument("--note", type=str, default="42", help="Hi-hat MIDI note (default: 42 / F#1)")
+    parser.add_argument("--bars", type=int, default=4, help="Number of bars (default: 4)")
+    parser.add_argument("--no-rolling", action="store_true", help="Disable rolling sixteenths (offbeats only)")
+    parser.add_argument("--no-fills", action="store_true", help="Disable fill rolls")
+    parser.add_argument("--output", type=str, default=None, help="Output path for the .mid file")
 
     args = parser.parse_args()
 
@@ -140,8 +140,8 @@ def main():
         output_path=args.output
     )
 
-    print(f"\n[OK] Acid Hi-Hats generados:")
-    print(f"  • Golpes totales: {count} | Tempo: {args.bpm} BPM | Nota: {note_midi}")
+    print(f"\n[OK] Acid Hi-Hats generated:")
+    print(f"  • Total hits: {count} | Tempo: {args.bpm} BPM | Note: {note_midi}")
     for p in saved_paths:
         print(f"  -> {p}")
 

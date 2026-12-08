@@ -210,7 +210,7 @@ def _print_report(total_bars: int = 4) -> None:
     steps = total_bars * 16
 
     print("=" * 86)
-    print("  FIRMAS RÍTMICAS EN MIDI_CORE - COMPÁS A / B, FRASE Y GATE MEDIO")
+    print("  RHYTHM SIGNATURES IN MIDI_CORE - BAR A / B, PHRASE AND AVERAGE GATE")
     print("=" * 86)
     for key, cfg in ARTIST_STYLES.items():
         a = cfg["skeleton_a"].replace(".", "\u00b7")
@@ -218,19 +218,19 @@ def _print_report(total_bars: int = 4) -> None:
         ns = patterns[key]
         avg_ticks = sum(n["dur"] for n in ns) / max(1, len(ns))
         print(f"  {key:<20} A:{a}  B:{b}  {cfg['phrase']}  "
-              f"notas:{len(ns):>2}  dur:{avg_ticks:>5.0f}t")
+              f"notes:{len(ns):>2}  dur:{avg_ticks:>5.0f}t")
 
     print("\n" + "=" * 86)
-    print(f"  REJILLA DE ATAQUES SOBRE EL LOOP DE {total_bars} COMPASES")
+    print(f"  ONSET GRID OVER THE {total_bars}-BAR LOOP")
     print("=" * 86)
     for key, notes in patterns.items():
         print(f"  {key:<20} {format_onset_grid(notes, steps)}")
 
     pares = rhythm_report(patterns, steps)
     print("\n" + "=" * 86)
-    print("  SIMILITUD RÍTMICA ENTRE ESTILOS (1.000 = el mismo ritmo)")
+    print("  RHYTHM SIMILARITY BETWEEN STYLES (1.000 = same rhythm)")
     print("=" * 86)
-    print("  Los pares más parecidos:")
+    print("  Most similar pairs:")
     for sim, a, b in pares[:6]:
         print(f"    {sim:.3f}  {a} ~ {b}")
 
@@ -238,19 +238,19 @@ def _print_report(total_bars: int = 4) -> None:
     media = sum(s for s, _, _ in pares) / len(pares) if pares else 0.0
     identicos = [(a, b) for s, a, b in pares if s >= 0.999]
 
-    print(f"\n  Máxima similitud: {peor:.3f} | Media: {media:.3f}")
+    print(f"\n  Max similarity: {peor:.3f} | Mean: {media:.3f}")
     if identicos:
-        print(f"  AVISO: estilos con el mismo ritmo: {identicos}")
+        print(f"  WARNING: styles sharing a rhythm: {identicos}")
     else:
-        print("  Ningún par comparte el mismo ritmo.")
+        print("  No two styles share the same rhythm.")
 
     firmas = {(c["skeleton_a"], c["skeleton_b"], c["phrase"]) for c in ARTIST_STYLES.values()}
-    print(f"  Firmas rítmicas únicas: {len(firmas)} de {len(ARTIST_STYLES)} estilos")
+    print(f"  Unique rhythm signatures: {len(firmas)} of {len(ARTIST_STYLES)} styles")
     densidades = sorted({
         sum(1 for v in onset_mask(n, steps) if v) / steps for n in patterns.values()
     })
-    print(f"  Densidad del catálogo: {densidades[0]:.2f} - {densidades[-1]:.2f} "
-          f"({len(densidades)} niveles distintos)")
+    print(f"  Catalog density: {densidades[0]:.2f} - {densidades[-1]:.2f} "
+          f"({len(densidades)} distinct levels)")
     print("=" * 86)
 
 
@@ -260,9 +260,9 @@ def _print_report(total_bars: int = 4) -> None:
 
 def _print_catalog():
     print("=" * 94)
-    print("  ESTILOS DE ARTISTAS ACID / HARD (INVESTIGADOS EN YOUTUBE - MIDI_CORE)")
+    print("  ACID / HARD ARTIST STYLES (RESEARCHED ON YOUTUBE - MIDI_CORE)")
     print("=" * 94)
-    print(f"{'clave':<20} {'BPM':>4}  {'Raíz':<6} {'Firma (bar A)':<18} {'Frase':<6} {'Kick':<12}")
+    print(f"{'key':<20} {'BPM':>4}  {'Root':<6} {'Signature (bar A)':<18} {'Phrase':<6} {'Kick':<12}")
     print("-" * 94)
     for key, cfg in ARTIST_STYLES.items():
         root = f"{midi_to_note_name(cfg['root'])}/{cfg['root']}"
@@ -272,30 +272,30 @@ def _print_catalog():
         for ref in cfg.get("youtube_refs", ()):
             print(f"  • YouTube: {ref}")
     print("-" * 94)
-    print("Uso: python3 BassAcid_Artists.py --style <clave> [--bpm N] [--root NOTA] [--bars N]")
+    print("Usage: python3 BassAcid_Artists.py --style <key> [--bpm N] [--root NOTE] [--bars N]")
     print("     python3 BassAcid_Artists.py --style all")
-    print("     python3 BassAcid_Artists.py --report          # mide similitud entre estilos")
+    print("     python3 BassAcid_Artists.py --report          # measure similarity between stylos")
     print("=" * 94)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generador de bajos acid inspirados en artistas de Acid y Hard Techno para Bitwig y REAPER"
+        description="Acid basslines inspired by Acid and Hard Techno artists, for Bitwig and REAPER"
     )
     parser.add_argument(
         "--style", type=str, default="dax_j",
         choices=list(ARTIST_STYLES.keys()) + ["all"],
-        help="Estilo de artista (default: dax_j) o 'all' para el pack completo",
+        help="Artist style (default: dax_j) or 'all' for the full pack",
     )
-    parser.add_argument("--bpm", type=float, default=None, help="Sobrescribe el BPM sugerido del estilo")
-    parser.add_argument("--root", type=str, default=None, help="Sobrescribe la raíz (MIDI o nota, C4=60)")
-    parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")
-    parser.add_argument("--seed", type=int, default=None, help="Semilla para reproducir una toma")
-    parser.add_argument("--no-humanize", action="store_true", help="Desactivar micro-timing aleatorio")
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para un único .mid")
-    parser.add_argument("--list", action="store_true", help="Listar estilos disponibles y salir")
+    parser.add_argument("--bpm", type=float, default=None, help="Override the style's suggested BPM")
+    parser.add_argument("--root", type=str, default=None, help="Override the root (MIDI or note name, C4=60)")
+    parser.add_argument("--bars", type=int, default=4, help="Number of bars (default: 4)")
+    parser.add_argument("--seed", type=int, default=None, help="Seed to reproduce a take")
+    parser.add_argument("--no-humanize", action="store_true", help="Disable random micro-timing")
+    parser.add_argument("--output", type=str, default=None, help="Output path for a single .mid")
+    parser.add_argument("--list", action="store_true", help="List available styles and exit")
     parser.add_argument("--report", action="store_true",
-                        help="Medir y mostrar la similitud rítmica entre estilos, y salir")
+                        help="Measure and print rhythm similarity between styles, then exit")
 
     args = parser.parse_args()
 
@@ -316,7 +316,7 @@ def main():
 
     if args.style == "all":
         print("=" * 72)
-        print("  BASS ACID ARTISTS - PACK COMPLETO (cada estilo con su BPM/tónica)")
+        print("  BASS ACID ARTISTS - FULL PACK (each style with its own BPM/root)")
         print("=" * 72)
         pack = generate_all_artist_styles(
             bpm=args.bpm,
@@ -327,7 +327,7 @@ def main():
         for key, paths, count in pack:
             cfg = ARTIST_STYLES[key]
             print(f"\n[OK] {key} ({cfg['artist']} - {cfg['label']}, {cfg['bpm']:.0f} BPM):")
-            print(f"  • Notas colocadas: {count}")
+            print(f"  • Notes placed: {count}")
             for p in paths:
                 print(f"  -> {p}")
         return
@@ -340,13 +340,13 @@ def main():
     print("=" * 72)
     print(f"  BASS ACID ARTIST - {cfg['artist'].upper()} ({cfg['label']})")
     print("=" * 72)
-    print(f"Estilo:   {args.style} (fill {cfg['fill']}, frase {cfg['phrase']})")
-    print(f"Tempo:    {effective_bpm} BPM | Raíz: {effective_root} "
-          f"({midi_to_note_name(effective_root)}) | Compases: {args.bars}")
-    print(f"Ritmo:    A {cfg['skeleton_a'].replace('.', chr(183))}")
+    print(f"Style:    {args.style} (fill {cfg['fill']}, phrase {cfg['phrase']})")
+    print(f"Tempo:    {effective_bpm} BPM | Root: {effective_root} "
+          f"({midi_to_note_name(effective_root)}) | Bars: {args.bars}")
+    print(f"Rhythm:   A {cfg['skeleton_a'].replace('.', chr(183))}")
     print(f"          B {cfg['skeleton_b'].replace('.', chr(183))}")
-    print(f"Semilla:  {effective_seed} (repítela con --seed {effective_seed})")
-    print(f"Sonido:   {cfg['desc']}")
+    print(f"Seed:     {effective_seed} (repeat it with --seed {effective_seed})")
+    print(f"Sound:    {cfg['desc']}")
     for ref in cfg.get("youtube_refs", ()):
         print(f"YouTube:  {ref}")
 
@@ -361,8 +361,8 @@ def main():
         output_path=out_path,
     )
 
-    print(f"\n[OK] Secuencia generada:")
-    print(f"  • Notas colocadas: {count}")
+    print(f"\n[OK] Sequence generated:")
+    print(f"  • Notes placed: {count}")
     for p in saved_paths:
         print(f"  -> {p}")
 

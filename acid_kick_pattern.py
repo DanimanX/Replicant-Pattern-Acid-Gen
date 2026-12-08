@@ -252,7 +252,7 @@ def print_kick_report(seed: int = 42) -> None:
     """Imprime las firmas de bombo por artista y su matriz de similitud rítmica."""
     patrones: Dict[str, List[dict]] = {}
     print("=" * 86)
-    print("  FIRMAS DE ACID KICK POR ARTISTA EN MIDI_CORE - COMPÁS A / B Y FRASE")
+    print("  ACID KICK SIGNATURES PER ARTIST IN MIDI_CORE - BAR A / B AND PHRASE")
     print("=" * 86)
     for key, cfg in ARTIST_RHYTHM_PROFILES.items():
         notes, mains, ghosts = build_artist_kick_notes(
@@ -266,7 +266,7 @@ def print_kick_report(seed: int = 42) -> None:
         print(f"  {key:<20} A:{ka}  B:{kb}  {kp}  hits:{mains + ghosts:>2} (M:{mains:>2}/G:{ghosts:>2})  dur:{avg_dur:>4}t")
 
     print("\n" + "=" * 86)
-    print("  REJILLA DE ATAQUES DEL KICK SOBRE EL LOOP DE 4 COMPASES")
+    print("  KICK ONSET GRID OVER THE 4-BAR LOOP")
     print("=" * 86)
     for key, notes in patrones.items():
         print(f"  {key:<20} {format_onset_grid(notes, steps=64)}")
@@ -278,32 +278,32 @@ def print_kick_report(seed: int = 42) -> None:
     identicos = [(a, b) for s, a, b in pares if s >= 0.999]
 
     print("\n" + "=" * 86)
-    print("  SIMILITUD RÍTMICA ENTRE KICKS DE ARTISTAS (1.000 = el mismo bombo)")
+    print("  RHYTHM SIMILARITY BETWEEN ARTIST KICKS (1.000 = same kick)")
     print("=" * 86)
-    print("  Los pares más parecidos:")
+    print("  Most similar pairs:")
     for sim, a, b in pares[:6]:
         print(f"    {sim:.3f}  {a} ~ {b}")
-    print(f"\n  Máxima similitud: {maxima:.3f} | Media: {media:.3f}")
-    print(f"  Pares idénticos:  {len(identicos)}")
+    print(f"\n  Max similarity: {maxima:.3f} | Mean: {media:.3f}")
+    print(f"  Identical pairs:  {len(identicos)}")
     print("=" * 86)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generador de Kick Hard Techno / Acid dinámico para Bitwig Studio y REAPER")
-    parser.add_argument("--bpm", type=float, default=None, help="Tempo en BPM (default: propio del artista o 155.0)")
-    parser.add_argument("--note", type=str, default="36", help="Nota MIDI del Kick (default: 36 / C1)")
-    parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")
+    parser = argparse.ArgumentParser(description="Dynamic Hard Techno / Acid kick generator for Bitwig Studio and REAPER")
+    parser.add_argument("--bpm", type=float, default=None, help="Tempo in BPM (default: the artist's, or 155.0)")
+    parser.add_argument("--note", type=str, default="36", help="Kick MIDI note (default: 36 / C1)")
+    parser.add_argument("--bars", type=int, default=4, help="Number of bars (default: 4)")
     parser.add_argument("--style", type=str, default="hybrid", choices=KICK_STYLES,
-                        help="Estilo genérico de Hard Techno: hybrid, rolling, syncopated, stutter, offbeat_push, predrop_break")
+                        help="Generic Hard Techno style: hybrid, rolling, syncopated, stutter, offbeat_push, predrop_break")
     parser.add_argument("--artist", type=str, default=None,
                         choices=list(ARTIST_RHYTHM_PROFILES.keys()) + ["all"],
-                        help="Generar el patrón de bombo específico de un artista (o 'all' para los 12)")
-    parser.add_argument("--report", action="store_true", help="Mostrar firmas de bombo por artista y similitud rítmica")
-    parser.add_argument("--no-ghosts", action="store_true", help="Desactivar ghost kicks / rumble")
-    parser.add_argument("--no-fill", action="store_true", help="Desactivar redoble final")
-    parser.add_argument("--no-humanize", action="store_true", help="Desactivar humanización de micro-timing y velocity")
-    parser.add_argument("--seed", type=int, default=None, help="Semilla para reproducir una toma concreta")
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para el archivo .mid")
+                        help="Generate an artist's own kick pattern (or 'all' for the 12)")
+    parser.add_argument("--report", action="store_true", help="Show kick signatures per artist and rhythm similarity")
+    parser.add_argument("--no-ghosts", action="store_true", help="Disable ghost kicks / rumble")
+    parser.add_argument("--no-fill", action="store_true", help="Disable the final roll")
+    parser.add_argument("--no-humanize", action="store_true", help="Disable micro-timing and velocity humanization")
+    parser.add_argument("--seed", type=int, default=None, help="Seed to reproduce a specific take")
+    parser.add_argument("--output", type=str, default=None, help="Output path for the .mid file")
 
     args = parser.parse_args()
 
@@ -325,7 +325,7 @@ def main():
             seed=args.seed,
         )
         print("=" * 72)
-        print("  ACID KICK ARTISTS - PACK COMPLETO DE 12 ESTILOS")
+        print("  ACID KICK ARTISTS - FULL PACK OF 12 STYLES")
         print("=" * 72)
         for key, (paths, mains, ghosts) in pack.items():
             cfg = ARTIST_RHYTHM_PROFILES[key]
@@ -349,9 +349,9 @@ def main():
     )
 
     label = args.artist.upper() if args.artist else args.style.upper()
-    print(f"\n[OK] Kick Hard Techno ({label}) generado:")
-    print(f"  • Compases: {args.bars} ({args.bars * 4} beats)")
-    print(f"  • Kicks principales: {mains} | Ghost/Rumble: {ghosts} | Nota: {note_midi}")
+    print(f"\n[OK] Hard Techno kick ({label}) generated:")
+    print(f"  • Bars: {args.bars} ({args.bars * 4} beats)")
+    print(f"  • Main kicks: {mains} | Ghost/Rumble: {ghosts} | Note: {note_midi}")
     for p in saved_paths:
         print(f"  -> {p}")
 

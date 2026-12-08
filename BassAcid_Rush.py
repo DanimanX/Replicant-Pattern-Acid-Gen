@@ -32,10 +32,10 @@ from midi_core import (
 
 # Estilos disponibles
 RUSH_STYLES = {
-    "rolling": "Rush Rolling Drive (Galope 16th hipnótico y rebote continuo)",
-    "melodic_hook": "Acid Trance Hook (Melodía ácida eufórica 90s, saltos de 5ª y 7ª)",
-    "octave_screamer": "Squelch & Octave Screamer (Acentos extremos, dobles octavas y scream)",
-    "climax_drop": "Climax Drop & Turnaround (Evolución de 4 compases, subida y ráfaga previa al drop)"
+    "rolling": "Rush Rolling Drive (hypnotic 16th gallop with constant bounce)",
+    "melodic_hook": "Acid Trance Hook (euphoric 90s acid melody, 5th and 7th jumps)",
+    "octave_screamer": "Squelch & Octave Screamer (extreme accents, double octaves and screams)",
+    "climax_drop": "Climax Drop & Turnaround (4-bar evolution, riser and burst before the drop)"
 }
 
 
@@ -424,20 +424,20 @@ def generate_all_rush_variations(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generador de Bass Acid estilo KI/KI @ Warehouse Elementenstraat (Aeryeen - Rush, 1:17:04)"
+        description="KI/KI @ Warehouse Elementenstraat style bass generator (Aeryeen - Rush, 1:17:04)"
     )
-    parser.add_argument("--bpm", type=float, default=153.0, help="Tempo en BPM (default: 153.0)")
-    parser.add_argument("--root", type=str, default="F3", help="Nota raíz MIDI o nombre (default: F3 / 53)")
+    parser.add_argument("--bpm", type=float, default=153.0, help="Tempo in BPM (default: 153.0)")
+    parser.add_argument("--root", type=str, default="F3", help="Root note, MIDI number or name (default: F3 / 53)")
     parser.add_argument(
         "--style",
         type=str,
         default="rolling",
         choices=["rolling", "melodic_hook", "octave_screamer", "climax_drop", "all"],
-        help="Estilo de variación (default: rolling, o 'all' para generar las 4)"
+        help="Variation style (default: rolling, or 'all' for all 4)"
     )
-    parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")
-    parser.add_argument("--seed", type=int, default=None, help="Semilla aleatoria opcional")
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para el archivo .mid")
+    parser.add_argument("--bars", type=int, default=4, help="Number of bars (default: 4)")
+    parser.add_argument("--seed", type=int, default=None, help="Optional random seed")
+    parser.add_argument("--output", type=str, default=None, help="Output path for the .mid file")
 
     args = parser.parse_args()
 
@@ -450,19 +450,19 @@ def main():
     print("  BASS ACID GENERATOR - STYLE: KI/KI @ ELEMENTENSTRAAT (RUSH 1:17:04)")
     print("=" * 68)
     print(f"Tempo:     {args.bpm} BPM")
-    print(f"Nota Raíz: {root_midi} ({args.root.upper()}) | Compases: {args.bars}")
+    print(f"Root note: {root_midi} ({args.root.upper()}) | Bars: {args.bars}")
 
     if args.style == "all":
-        print(f"Modo:      Generando las 4 variaciones completas...")
+        print(f"Mode:      Generating all 4 variations...")
         pack = generate_all_rush_variations(bpm=args.bpm, root_note=root_midi)
         for st, paths, count in pack:
-            print(f"\n[OK] Estilo '{st}' ({RUSH_STYLES[st]}):")
-            print(f"  • Notas colocadas: {count}")
+            print(f"\n[OK] Style '{st}' ({RUSH_STYLES[st]}):")
+            print(f"  • Notes placed: {count}")
             for p in paths:
                 print(f"  -> {p}")
     else:
         desc = RUSH_STYLES.get(args.style, args.style)
-        print(f"Modo:      {args.style.upper()} - {desc}")
+        print(f"Mode:      {args.style.upper()} - {desc}")
         out_p = Path(args.output) if args.output else None
         saved_paths, count = generate_bass_acid_rush(
             bpm=args.bpm,
@@ -472,8 +472,8 @@ def main():
             seed=args.seed,
             output_path=out_p
         )
-        print(f"\n[OK] Secuencia generada con éxito:")
-        print(f"  • Notas colocadas: {count}")
+        print(f"\n[OK] Sequence generated:")
+        print(f"  • Notes placed: {count}")
         for p in saved_paths:
             print(f"  -> {p}")
 

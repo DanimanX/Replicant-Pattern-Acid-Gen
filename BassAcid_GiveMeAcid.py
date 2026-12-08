@@ -39,10 +39,10 @@ from midi_core import (
 
 # Estilos / variaciones disponibles para Give Me Acid
 GIVE_ME_ACID_STYLES = {
-    "driving_lead": "Peak-Time Driving Lead (Riff motriz principal implacable, acentos y slides de 5ª y 8ª)",
-    "call_response": "Call & Response Hook (Impacto staccato en graves que responde con screaming 303 slides)",
-    "squelch_roller": "Hypnotic Rolling 303 (Groove continuo y pesado a 135 BPM con modulación dinámica)",
-    "climax_drop": "Climax Build & Drop (Progresión de 4 compases con tensión creciente, subidas y corte pre-drop)"
+    "driving_lead": "Peak-Time Driving Lead (relentless main riff, accents and 5th/octave slides)",
+    "call_response": "Call & Response Hook (low staccato hit answered by screaming 303 slides)",
+    "squelch_roller": "Hypnotic Rolling 303 (heavy continuous groove at 135 BPM with dynamic modulation)",
+    "climax_drop": "Climax Build & Drop (4-bar build with rising tension and a pre-drop cut)"
 }
 
 DEFAULT_OUTPUT_STEM = "BassAcid_GiveMeAcid"
@@ -445,20 +445,20 @@ def generate_all_give_me_acid_variations(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generador de Bass Acid estilo Marie Vaunt & A*S*Y*S - 'Give Me Acid' @ 135 BPM para Bitwig y REAPER"
+        description="Marie Vaunt & A*S*Y*S 'Give Me Acid' style bass generator @ 135 BPM, for Bitwig and REAPER"
     )
-    parser.add_argument("--bpm", type=float, default=135.0, help="Tempo en BPM (default: 135.0)")
-    parser.add_argument("--root", type=str, default="Bb2", help="Nota raíz MIDI o nombre (default: Bb2 / 46)")
+    parser.add_argument("--bpm", type=float, default=135.0, help="Tempo in BPM (default: 135.0)")
+    parser.add_argument("--root", type=str, default="Bb2", help="Root note, MIDI number or name (default: Bb2 / 46)")
     parser.add_argument(
         "--style",
         type=str,
         default="driving_lead",
         choices=["driving_lead", "call_response", "squelch_roller", "climax_drop", "all"],
-        help="Estilo de variación (default: driving_lead, o 'all' para generar las 4)"
+        help="Variation style (default: driving_lead, or 'all' for all 4)"
     )
-    parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")
-    parser.add_argument("--seed", type=int, default=None, help="Semilla aleatoria opcional")
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para el archivo .mid")
+    parser.add_argument("--bars", type=int, default=4, help="Number of bars (default: 4)")
+    parser.add_argument("--seed", type=int, default=None, help="Optional random seed")
+    parser.add_argument("--output", type=str, default=None, help="Output path for the .mid file")
 
     args = parser.parse_args()
 
@@ -471,19 +471,19 @@ def main():
     print("  BASS ACID GENERATOR - STYLE: MARIE VAUNT & A*S*Y*S - GIVE ME ACID (135 BPM)")
     print("=" * 72)
     print(f"Tempo:     {args.bpm} BPM")
-    print(f"Nota Raíz: {root_midi} ({args.root.upper()}) | Compases: {args.bars}")
+    print(f"Root note: {root_midi} ({args.root.upper()}) | Bars: {args.bars}")
 
     if args.style == "all":
-        print("Modo:      Generando pack con las 4 variaciones completas...")
+        print("Mode:      Generating the pack with all 4 variations...")
         pack = generate_all_give_me_acid_variations(bpm=args.bpm, root_note=root_midi)
         for st, paths, count in pack:
-            print(f"\n[OK] Estilo '{st}' ({GIVE_ME_ACID_STYLES[st]}):")
-            print(f"  • Notas colocadas: {count}")
+            print(f"\n[OK] Style '{st}' ({GIVE_ME_ACID_STYLES[st]}):")
+            print(f"  • Notes placed: {count}")
             for p in paths:
                 print(f"  -> {p}")
     else:
         desc = GIVE_ME_ACID_STYLES.get(args.style, args.style)
-        print(f"Modo:      {args.style.upper()} - {desc}")
+        print(f"Mode:      {args.style.upper()} - {desc}")
         out_p = Path(args.output) if args.output else None
         saved_paths, count = generate_bass_acid_give_me_acid(
             bpm=args.bpm,
@@ -493,8 +493,8 @@ def main():
             seed=args.seed,
             output_path=out_p
         )
-        print(f"\n[OK] Secuencia generada con éxito:")
-        print(f"  • Notas colocadas: {count}")
+        print(f"\n[OK] Sequence generated:")
+        print(f"  • Notes placed: {count}")
         for p in saved_paths:
             print(f"  -> {p}")
 

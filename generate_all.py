@@ -115,7 +115,7 @@ def generate_full_kit(
     # Si se pide generar 'all' artistas, generar un kit completo independiente para cada uno
     if include_artist and artist_style == "all":
         print("=" * 68)
-        print(f"   GENERANDO KITS COMPLETOS PARA LOS {len(ARTIST_STYLES)} ARTISTAS")
+        print(f"   GENERATING FULL KITS FOR ALL {len(ARTIST_STYLES)} ARTISTS")
         print("=" * 68)
         for a_key in ARTIST_STYLES:
             generate_full_kit(
@@ -196,14 +196,14 @@ def generate_full_kit(
     print("=" * 68)
     print("   REPLICANT PATTERN ACID GEN")
     print("=" * 68)
-    print(f"Sistema Operativo: {os_display} ({os_name})")
-    print(f"Tempo: {bpm} BPM | Nota Raíz: {root_midi} | Variaciones: {variations}")
-    print(f"Pistas por kit:    {total_tracks}")
-    print(f"Estilo de Kick:    {kick_style.upper()} (Compases de 4 dinámicos)")
-    print(f"Destino local:     {output_dir}")
-    print(f"Etiqueta del set:  {set_tag}")
+    print(f"Operating system:  {os_display} ({os_name})")
+    print(f"Tempo: {bpm} BPM | Root note: {root_midi} | Variations: {variations}")
+    print(f"Tracks per kit:    {total_tracks}")
+    print(f"Kick style:        {kick_style.upper()} (dynamic 4-bar phrases)")
+    print(f"Local output:      {output_dir}")
+    print(f"Set tag:           {set_tag}")
     for daw in get_active_daws():
-        print(f"Destino {DAWS[daw] + ':':<15}{get_library_dir(daw)}")
+        print(f"Target {DAWS[daw] + ':':<12}{get_library_dir(daw)}")
     print()
 
     for v in range(1, variations + 1):
@@ -213,7 +213,7 @@ def generate_full_kit(
         # sin correlativo: así no cambia el contrato de quien ya usaba ese modo.
         namer = KitNamer(directory=output_dir, tag=set_tag, timestamp=ts) if use_timestamp else None
 
-        print(f"--- [Variación {v}/{variations}] Generando archivos MIDI ---")
+        print(f"--- [Variation {v}/{variations}] Generating MIDI files ---")
         idx = 1
 
         # 1. BassAcid Give Me Acid (Marie Vaunt & A*S*Y*S style)
@@ -226,7 +226,7 @@ def generate_full_kit(
                 total_bars=4,
                 output_path=gma_out
             )
-            print(f"  [{idx}/{total_tracks}] {gma_out.name} ({gma_notes} notas - Give Me Acid {give_me_acid_style})")
+            print(f"  [{idx}/{total_tracks}] {gma_out.name} ({gma_notes} notes - Give Me Acid {give_me_acid_style})")
             idx += 1
 
         # 2. BassAcid (Rolling 303)
@@ -237,7 +237,7 @@ def generate_full_kit(
             total_bars=4,
             output_path=b1_out
         )
-        print(f"  [{idx}/{total_tracks}] {b1_out.name} ({b1_notes} notas)")
+        print(f"  [{idx}/{total_tracks}] {b1_out.name} ({b1_notes} notes)")
         idx += 1
 
         # 3. BassAcid Aggressive (Marie Vaunt style)
@@ -248,7 +248,7 @@ def generate_full_kit(
             total_bars=4,
             output_path=b2_out
         )
-        print(f"  [{idx}/{total_tracks}] {b2_out.name} ({b2_notes} notas)")
+        print(f"  [{idx}/{total_tracks}] {b2_out.name} ({b2_notes} notes)")
         idx += 1
 
         # 4. BassAcid Blade (16 notas, acid techno estilo Blade)
@@ -258,7 +258,7 @@ def generate_full_kit(
             root_note=root_midi,
             output_path=b3_out
         )
-        print(f"  [{idx}/{total_tracks}] {b3_out.name} ({b3_notes} notas)")
+        print(f"  [{idx}/{total_tracks}] {b3_out.name} ({b3_notes} notes)")
         idx += 1
 
         # 5. Acid Kick (Hard Techno dinámico según artista o estilo)
@@ -298,7 +298,7 @@ def generate_full_kit(
                 total_bars=4,
                 output_path=r_out
             )
-            print(f"  [{idx}/{total_tracks}] {r_out.name} ({r_notes} notas - Estilo {rush_style})")
+            print(f"  [{idx}/{total_tracks}] {r_out.name} ({r_notes} notes - Style {rush_style})")
             idx += 1
 
         # 8. BassAcid Artists (estilos inspirados en artistas Acid / Hard)
@@ -313,7 +313,7 @@ def generate_full_kit(
                     total_bars=4,
                     output_path=a_out,
                 )
-                print(f"  [{idx}/{total_tracks}] {a_out.name} ({a_notes} notas - {ARTIST_STYLES[key]['artist']})")
+                print(f"  [{idx}/{total_tracks}] {a_out.name} ({a_notes} notes - {ARTIST_STYLES[key]['artist']})")
                 idx += 1
 
         # 9. Pads para ReplicantWave (acordes sostenidos)
@@ -326,7 +326,7 @@ def generate_full_kit(
                 total_bars=8,
                 output_path=p_out,
             )
-            print(f"  [{idx}/{total_tracks}] {p_out.name} ({p_notes} notas - Pad {PAD_STYLES[key]['preset']})")
+            print(f"  [{idx}/{total_tracks}] {p_out.name} ({p_notes} notes - Pad {PAD_STYLES[key]['preset']})")
             idx += 1
 
         # 10. Leads para ReplicantWave (línea monofónica + 64-step snippet)
@@ -340,54 +340,54 @@ def generate_full_kit(
                 export_replicantwave=True,
                 output_path=l_out,
             )
-            print(f"  [{idx}/{total_tracks}] {l_out.name} ({l_notes} notas - Lead {LEAD_STYLES[key]['preset']})")
+            print(f"  [{idx}/{total_tracks}] {l_out.name} ({l_notes} notes - Lead {LEAD_STYLES[key]['preset']})")
             idx += 1
         print()
 
-    print("[COMPLETADO] Todos los clips MIDI están disponibles:")
+    print("[DONE] All MIDI clips are available:")
     if "bitwig" in get_active_daws():
-        print("  • Bitwig Studio: navegador lateral -> 'My Library' / 'Clips' -> 'Acid_Sequences'")
+        print("  • Bitwig Studio: browser panel -> 'My Library' / 'Clips' -> 'Acid_Sequences'")
     if "reaper" in get_active_daws():
-        print("  • REAPER: Media Explorer (View -> Media explorer) -> carpeta 'Acid_Sequences'")
-    print(f"  • Copia local: {output_dir}")
+        print("  • REAPER: Media Explorer (View -> Media explorer) -> 'Acid_Sequences' folder")
+    print(f"  • Local copy: {output_dir}")
     print("=" * 68)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Replicant Pattern Acid Gen: kit completo para Bitwig Studio y REAPER")
-    parser.add_argument("--bpm", type=float, default=None, help="Tempo en BPM (default: propio del artista o 155.0)")
-    parser.add_argument("--root", type=str, default=None, help="Nota raíz MIDI o nombre (default: propia del artista o 50 / D3)")
-    parser.add_argument("--variations", type=int, default=1, help="Número de variaciones a generar (default: 1)")
+    parser = argparse.ArgumentParser(description="Replicant Pattern Acid Gen: full kit for Bitwig Studio and REAPER")
+    parser.add_argument("--bpm", type=float, default=None, help="Tempo in BPM (default: the artist's, or 155.0)")
+    parser.add_argument("--root", type=str, default=None, help="Root note, MIDI number or name (default: the artist's, or 50 / D3)")
+    parser.add_argument("--variations", type=int, default=1, help="Number of variations to generate (default: 1)")
     parser.add_argument("--kick-style", type=str, default=None,
                         choices=["hybrid", "rolling", "syncopated", "stutter", "offbeat_push", "predrop_break"],
-                        help="Estilo del Kick: hybrid, rolling, syncopated, stutter, offbeat_push, predrop_break")
+                        help="Kick style: hybrid, rolling, syncopated, stutter, offbeat_push, predrop_break")
     parser.add_argument("--give-me-acid-style", type=str, default="driving_lead",
                         choices=["driving_lead", "call_response", "squelch_roller", "climax_drop"],
-                        help="Estilo para BassAcid Give Me Acid (Marie Vaunt & A*S*Y*S): driving_lead, call_response, squelch_roller, climax_drop")
-    parser.add_argument("--no-give-me-acid", action="store_true", help="Omitir generación del patrón BassAcid Give Me Acid")
+                        help="BassAcid Give Me Acid style (Marie Vaunt & A*S*Y*S): driving_lead, call_response, squelch_roller, climax_drop")
+    parser.add_argument("--no-give-me-acid", action="store_true", help="Skip the BassAcid Give Me Acid pattern")
     parser.add_argument("--rush-style", type=str, default="rolling",
                         choices=["rolling", "melodic_hook", "octave_screamer", "climax_drop"],
-                        help="Estilo para BassAcid Rush (KI/KI 1:17:04): rolling, melodic_hook, octave_screamer, climax_drop")
-    parser.add_argument("--no-rush", action="store_true", help="Omitir generación del patrón BassAcid Rush")
+                        help="BassAcid Rush style (KI/KI 1:17:04): rolling, melodic_hook, octave_screamer, climax_drop")
+    parser.add_argument("--no-rush", action="store_true", help="Skip the BassAcid Rush pattern")
     parser.add_argument("--artist-style", type=str, default="dax_j",
                         choices=list(ARTIST_STYLES.keys()) + ["all", "none"],
-                        help="Estilo de artista Acid/Hard (default: dax_j) o 'all'/'none'")
-    parser.add_argument("--no-artist", action="store_true", help="Omitir generación del patrón de artista")
+                        help="Acid/Hard artist style (default: dax_j) or 'all'/'none'")
+    parser.add_argument("--no-artist", action="store_true", help="Skip the artist pattern")
     parser.add_argument(
         "--set-name", type=str, default=None,
-        help="Etiqueta del set en los nombres (default: derivada del artista, p. ej. DaxJ)",
+        help="Set tag used in file names (default: from the artist, e.g. DaxJ)",
     )
     parser.add_argument("--pad-style", type=str, default="auto",
                         choices=list(PAD_STYLES.keys()) + ["auto", "all", "none"],
-                        help="Pad para ReplicantWave (default: auto [estilo del artista], 'all' para los 7, o 'none')")
+                        help="ReplicantWave pad (default: auto [artist's style], 'all' for the 7, or 'none')")
     parser.add_argument("--lead-style", type=str, default="auto",
                         choices=list(LEAD_STYLES.keys()) + ["auto", "all", "none"],
-                        help="Lead para ReplicantWave (default: auto [estilo del artista], 'all' para los 8, o 'none')")
-    parser.add_argument("--configure", action="store_true", help="Preguntar y configurar las carpetas de clips de cada DAW")
+                        help="ReplicantWave lead (default: auto [artist's style], 'all' for the 8, or 'none')")
+    parser.add_argument("--configure", action="store_true", help="Prompt for and configure each DAW's clip folder")
     parser.add_argument("--daw", choices=[*DAWS, "both"], default=None,
-                        help="DAW de destino en esta ejecución (default: lo guardado en daw_config.json)")
-    parser.add_argument("--bitwig-dir", "--clips-dir", dest="bitwig_dir", default=None, help="Carpeta de clips de Bitwig (se guarda)")
-    parser.add_argument("--reaper-dir", default=None, help="Carpeta de clips de REAPER (se guarda)")
+                        help="Target DAW for this run (default: the one saved in daw_config.json)")
+    parser.add_argument("--bitwig-dir", "--clips-dir", dest="bitwig_dir", default=None, help="Bitwig clip folder (saved)")
+    parser.add_argument("--reaper-dir", default=None, help="REAPER clip folder (saved)")
 
     args = parser.parse_args()
 

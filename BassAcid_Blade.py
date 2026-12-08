@@ -141,19 +141,19 @@ def _validate_motif(motif: tuple):
     """La firma del estilo se verifica por mecanismo, no por confianza."""
     steps = [step for step, _off, _layer, _slide in motif]
     if steps != list(range(1, 17)):
-        raise ValueError(f"El motivo debe cubrir los 16 pasos en orden; recibido: {steps}")
+        raise ValueError(f"The motif must cover all 16 steps in order; got: {steps}")
 
     for i, (_step, offset, _layer, slide) in enumerate(motif):
         if slide and motif[(i + 1) % 16][1] == offset:
             raise ValueError(
-                f"Slide sin destino distinto en el paso {i + 1}: offset {offset}"
+                f"Slide without a different target at step {i + 1}: offset {offset}"
             )
 
     for step in KICK_GRID_STEPS:
         _s, offset, layer, slide = motif[step - 1]
         if (offset, layer, slide) != (0, "a", False):
             raise ValueError(
-                f"El pulso {step} debe ser acento sobre la tónica; es {(offset, layer, slide)}"
+                f"Beat {step} must be an accent on the root; got {(offset, layer, slide)}"
             )
 
 
@@ -206,13 +206,13 @@ def generate_bass_acid_blade(
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generador de línea de bajo ácido de 16 notas estilo Blade (acid techno) para Bitwig y REAPER"
+        description="16-note acid bassline generator in the Blade style (acid techno), for Bitwig and REAPER"
     )
-    parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
-    parser.add_argument("--root", type=str, default="50", help="Nota raíz MIDI o nombre (default: 50 / D3)")
-    parser.add_argument("--bars", type=int, default=1, help="Compases a repetir el motivo de 16 notas (default: 1)")
-    parser.add_argument("--seed", type=int, default=None, help="Semilla para reproducir una toma concreta (default: aleatoria)")
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para el archivo .mid")
+    parser.add_argument("--bpm", type=float, default=155.0, help="Tempo in BPM (default: 155.0)")
+    parser.add_argument("--root", type=str, default="50", help="Root note, MIDI number or name (default: 50 / D3)")
+    parser.add_argument("--bars", type=int, default=1, help="Bars to repeat the 16-note motif (default: 1)")
+    parser.add_argument("--seed", type=int, default=None, help="Seed to reproduce a specific take (default: random)")
+    parser.add_argument("--output", type=str, default=None, help="Output path for the .mid file")
 
     args = parser.parse_args()
 
@@ -232,10 +232,10 @@ def main():
         output_path=args.output
     )
 
-    print(f"\n[OK] BassAcid Blade (16 notas, estilo Blade) generado:")
-    print(f"  • Notas colocadas: {count}")
-    print(f"  • Tempo: {args.bpm} BPM | Compases: {args.bars} | Raíz: {root_midi}")
-    print(f"  • Semilla: {effective_seed}  (repítela con --seed {effective_seed})")
+    print(f"\n[OK] BassAcid Blade (16 notes, Blade style) generated:")
+    print(f"  • Notes placed: {count}")
+    print(f"  • Tempo: {args.bpm} BPM | Bars: {args.bars} | Root: {root_midi}")
+    print(f"  • Seed: {effective_seed}  (repeat it with --seed {effective_seed})")
     for p in saved_paths:
         print(f"  -> {p}")
 

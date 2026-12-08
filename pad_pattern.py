@@ -92,7 +92,7 @@ PAD_STYLES: Dict[str, Dict[str, Any]] = {
         "vel": (74, 96),
         "swell": True,
         "inner_motion": (11, 2, 4),
-        "desc": "Menor con 9ª sobre voicing ancho: colchón corporativo y frío.",
+        "desc": "Minor 9th over a wide voicing: cold corporate bed.",
     },
     "synthetic_tears": {
         "preset": "Synthetic Tears Pad",
@@ -105,7 +105,7 @@ PAD_STYLES: Dict[str, Dict[str, Any]] = {
         "vel": (66, 92),
         "swell": True,
         "inner_motion": (9, 6, 6),
-        "desc": "i-iv-VI-v lento y melancólico, voces juntas para llorar en el registro medio.",
+        "desc": "Slow, melancholic i-iv-VI-v, close voices weeping in the mid register.",
     },
     "neon_rain": {
         "preset": "Neon Rain Pad",
@@ -118,7 +118,7 @@ PAD_STYLES: Dict[str, Dict[str, Any]] = {
         "vel": (70, 94),
         "swell": True,
         "inner_motion": (13, 2, 3),
-        "desc": "Acordes add9 y sus que brillan: lluvia de neón sobre el techo.",
+        "desc": "Shimmering add9 and sus chords: neon rain on the roof.",
     },
     "corpo_cathedral": {
         "preset": "Corpo Cathedral",
@@ -131,7 +131,7 @@ PAD_STYLES: Dict[str, Dict[str, Any]] = {
         "vel": (80, 104),
         "swell": False,
         "inner_motion": None,
-        "desc": "Quintas y octavas sin tercera: órgano de catedral, ambigüedad modal.",
+        "desc": "Fifths and octaves with no third: cathedral organ, modal ambiguity.",
     },
     "cryo_sleep": {
         "preset": "Cryo Sleep Pad",
@@ -144,7 +144,7 @@ PAD_STYLES: Dict[str, Dict[str, Any]] = {
         "vel": (62, 82),
         "swell": False,
         "inner_motion": (7, 4, 8),
-        "desc": "Un solo acorde repetido con una voz interna que se mueve: hielo estático.",
+        "desc": "One repeated chord with a moving inner voice: static ice.",
     },
     "ghost_choir": {
         "preset": "Ghost Protocol Choir",
@@ -157,7 +157,7 @@ PAD_STYLES: Dict[str, Dict[str, Any]] = {
         "vel": (72, 98),
         "swell": True,
         "inner_motion": (11, 5, 4),
-        "desc": "Terceras y novenas apiladas: voces espectrales filtrándose por el uplink.",
+        "desc": "Stacked thirds and ninths: spectral voices leaking through the uplink.",
     },
     "braindance_memory": {
         "preset": "Braindance Memory",
@@ -170,7 +170,7 @@ PAD_STYLES: Dict[str, Dict[str, Any]] = {
         "vel": (68, 90),
         "swell": True,
         "inner_motion": (10, 2, 5),
-        "desc": "i-III-iv-VIadd9: memoria de braindance, cálida y ligeramente rota.",
+        "desc": "i-III-iv-VIadd9: braindance memory, warm and slightly broken.",
     },
 }
 
@@ -190,7 +190,7 @@ def get_pad_style(style: str) -> Dict[str, Any]:
     key = style.lower().strip()
     if key not in PAD_STYLES:
         raise ValueError(
-            f"Estilo de pad desconocido: {style!r}. Disponibles: {', '.join(PAD_STYLES)}"
+            f"Unknown pad style: {style!r}. Available: {', '.join(PAD_STYLES)}"
         )
     return PAD_STYLES[key]
 
@@ -236,7 +236,7 @@ def _apply_voicing(intervals: Tuple[int, ...], voicing: str) -> List[int]:
 def _chord_offsets(degree: int, quality: str, voicing: str) -> List[int]:
     """Offsets en semitonos del acorde (grado + calidad + voicing) sobre la tónica."""
     if quality not in CHORD_INTERVALS:
-        raise ValueError(f"Calidad de acorde desconocida: {quality!r}")
+        raise ValueError(f"Unknown chord quality: {quality!r}")
     root_offset = MINOR_SCALE[(degree - 1) % 7]
     intervals = CHORD_INTERVALS[quality]
     return sorted({root_offset + n for n in _apply_voicing(intervals, voicing)})
@@ -400,36 +400,36 @@ def generate_all_pad_styles(
 
 def _print_catalog():
     print("=" * 82)
-    print("  PAD PATTERNS PARA REPLICANTWAVE")
+    print("  PAD PATTERNS FOR REPLICANTWAVE")
     print("=" * 82)
-    print(f"{'clave':<20} {'BPM':>4}  {'Raíz':<6} {'Voicing':<12} Preset de ReplicantWave")
+    print(f"{'key':<20} {'BPM':>4}  {'Root':<6} {'Voicing':<12} ReplicantWave preset")
     print("-" * 82)
     for key, cfg in PAD_STYLES.items():
         root = f"{midi_to_note_name(cfg['root'])}/{cfg['root']}"
         print(f"{key:<20} {cfg['bpm']:>4.0f}  {root:<6} {cfg['voicing']:<12} {cfg['preset']}")
         print(f"  {cfg['desc']}")
     print("-" * 82)
-    print("Uso: python3 pad_pattern.py --style <clave> [--bpm N] [--root NOTA] [--bars N]")
+    print("Usage: python3 pad_pattern.py --style <key> [--bpm N] [--root NOTE] [--bars N]")
     print("     python3 pad_pattern.py --style all")
     print("=" * 82)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generador de patrones de PAD para el sintetizador ReplicantWave"
+        description="PAD pattern generator for the ReplicantWave synth"
     )
     parser.add_argument(
         "--style", type=str, default="matrix_dark",
         choices=list(PAD_STYLES.keys()) + ["all"],
-        help="Estilo de pad (default: matrix_dark) o 'all' para el pack completo",
+        help="Pad style (default: matrix_dark) or 'all' for the full pack",
     )
-    parser.add_argument("--bpm", type=float, default=None, help="Sobrescribe el BPM sugerido")
-    parser.add_argument("--root", type=str, default=None, help="Sobrescribe la raíz (MIDI o nota, C4=60)")
-    parser.add_argument("--bars", type=int, default=8, help="Compases (default: 8)")
-    parser.add_argument("--seed", type=int, default=None, help="Semilla para reproducir una toma")
-    parser.add_argument("--no-swell", action="store_true", help="Desactivar el crescendo del pad")
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para un único .mid")
-    parser.add_argument("--list", action="store_true", help="Listar estilos disponibles y salir")
+    parser.add_argument("--bpm", type=float, default=None, help="Override the suggested BPM")
+    parser.add_argument("--root", type=str, default=None, help="Override the root (MIDI or note name, C4=60)")
+    parser.add_argument("--bars", type=int, default=8, help="Bars (default: 8)")
+    parser.add_argument("--seed", type=int, default=None, help="Seed to reproduce a take")
+    parser.add_argument("--no-swell", action="store_true", help="Disable the pad crescendo")
+    parser.add_argument("--output", type=str, default=None, help="Output path for a single .mid")
+    parser.add_argument("--list", action="store_true", help="List available styles and exit")
 
     args = parser.parse_args()
 
@@ -446,7 +446,7 @@ def main():
 
     if args.style == "all":
         print("=" * 76)
-        print("  PAD PACK - REPLICANTWAVE (cada estilo con su BPM y tónica)")
+        print("  PAD PACK - REPLICANTWAVE (each style with its own BPM and key)")
         print("=" * 76)
         pack = generate_all_pad_styles(
             bpm=args.bpm,
@@ -457,7 +457,7 @@ def main():
         for key, paths, count in pack:
             cfg = PAD_STYLES[key]
             print(f"\n[OK] {key} ({cfg['preset']}, {cfg['bpm']:.0f} BPM):")
-            print(f"  • Notas colocadas: {count}")
+            print(f"  • Notes placed: {count}")
             for p in paths:
                 print(f"  -> {p}")
         return
@@ -470,11 +470,11 @@ def main():
     print("=" * 76)
     print(f"  PAD PATTERN - {args.style.upper()}")
     print("=" * 76)
-    print(f"Preset:   {cfg['preset']} (ReplicantWave · categoría Pad)")
-    print(f"Tempo:    {effective_bpm} BPM | Raíz: {effective_root} "
-          f"({midi_to_note_name(effective_root)}) | Compases: {args.bars}")
+    print(f"Preset:   {cfg['preset']} (ReplicantWave · Pad category)")
+    print(f"Tempo:    {effective_bpm} BPM | Root: {effective_root} "
+          f"({midi_to_note_name(effective_root)}) | Bars: {args.bars}")
     print(f"Voicing:  {cfg['voicing']} | Gate legato: {cfg['gate']:.2f}")
-    print(f"Semilla:  {effective_seed} (repítela con --seed {effective_seed})")
+    print(f"Seed:     {effective_seed} (repeat it with --seed {effective_seed})")
     print(f"Sonido:   {cfg['desc']}")
 
     out_path = Path(args.output) if args.output else None
@@ -488,8 +488,8 @@ def main():
         output_path=out_path,
     )
 
-    print(f"\n[OK] Patrón de pad generado:")
-    print(f"  • Notas colocadas: {count}")
+    print(f"\n[OK] Pad pattern generated:")
+    print(f"  • Notes placed: {count}")
     for p in saved_paths:
         print(f"  -> {p}")
 

@@ -1,5 +1,5 @@
 {
-  "_comentario": "Destinos de exportación por DAW y sistema operativo (macOS / Linux / Windows)",
+  "_comentario": "Export targets per DAW and operating system (macOS / Linux / Windows)",
   "daws": ["bitwig", "reaper"],
   "bitwig": {
     "darwin": {

@@ -105,7 +105,7 @@ class AcidGeneratorGUI(tk.Tk):
         # 1. DAWs de destino y sus carpetas
         folder_frame = tk.LabelFrame(
             main_frame,
-            text=f" Destinos de exportación ({self.os_display}) ",
+            text=f" Export targets ({self.os_display}) ",
             bg="#282828",
             fg="#FF6600",
             font=("Helvetica", 9, "bold"),
@@ -145,14 +145,14 @@ class AcidGeneratorGUI(tk.Tk):
 
             tk.Button(
                 folder_frame,
-                text="Cambiar...",
+                text="Change...",
                 font=("Helvetica", 8, "bold"),
                 command=lambda d=daw: self.choose_clips_dir(d)
             ).grid(row=row, column=2)
 
             tk.Button(
                 folder_frame,
-                text="📁 Abrir",
+                text="📁 Open",
                 font=("Helvetica", 8),
                 command=lambda d=daw: self.open_daw_folder(d)
             ).grid(row=row, column=3, padx=(4, 0))
@@ -160,7 +160,7 @@ class AcidGeneratorGUI(tk.Tk):
         # 2. Controles de Parámetros Globales y Selectores de Estilo
         params_frame = tk.LabelFrame(
             main_frame,
-            text=" Configuración de Estilos y Parámetros ",
+            text=" Style and Parameter Settings ",
             bg="#282828",
             fg="#FF6600",
             font=("Helvetica", 9, "bold"),
@@ -172,7 +172,7 @@ class AcidGeneratorGUI(tk.Tk):
         # Selector de Estilo Acid Principal (Preset con auto-ajuste de BPM / Tono)
         tk.Label(
             params_frame,
-            text="Estilo Acid (Preset):",
+            text="Acid Style (Preset):",
             bg="#282828",
             fg="#00FFCC",
             font=("Helvetica", 9, "bold")
@@ -184,7 +184,7 @@ class AcidGeneratorGUI(tk.Tk):
             textvariable=self.bass_style_var,
             values=[
                 "Give Me Acid (A*S*Y*S & Marie Vaunt - 135 BPM)",
-                "Rolling 303 (Clásico Hipnótico - 155 BPM)",
+                "Rolling 303 (Classic Hypnotic - 155 BPM)",
                 "Aggressive (Marie Vaunt Verknipt - 155 BPM)",
                 "Blade (16 semicorcheas - 155 BPM)",
                 "Rush (KI/KI @ Elementenstraat - 153 BPM)",
@@ -202,14 +202,14 @@ class AcidGeneratorGUI(tk.Tk):
         bpm_entry.grid(row=1, column=1, sticky="w", padx=10, pady=4)
 
         # Nota Raíz
-        tk.Label(params_frame, text="Nota Raíz (Tónica):", bg="#282828", fg="#E0E0E0").grid(row=1, column=2, sticky="w", pady=4)
-        self.root_var = tk.StringVar(value="46 (Bb2 / La#2 - Give Me Acid)")
+        tk.Label(params_frame, text="Root Note (Key):", bg="#282828", fg="#E0E0E0").grid(row=1, column=2, sticky="w", pady=4)
+        self.root_var = tk.StringVar(value="46 (Bb2 / A#2 - Give Me Acid)")
         self.root_combo = ttk.Combobox(
             params_frame,
             textvariable=self.root_var,
             values=[
-                "46 (Bb2 / La#2 - Give Me Acid)",
-                "58 (Bb3 / La#3)",
+                "46 (Bb2 / A#2 - Give Me Acid)",
+                "58 (Bb3 / A#3)",
                 "50 (D3 / Re)",
                 "53 (F3 / Fa - Rush)",
                 "38 (D2)",
@@ -223,7 +223,7 @@ class AcidGeneratorGUI(tk.Tk):
         self.root_combo.grid(row=1, column=3, sticky="w", padx=10, pady=4)
 
         # Variación Give Me Acid (A*S*Y*S @ 135 BPM)
-        tk.Label(params_frame, text="Variación Give Me Acid:", bg="#282828", fg="#E0E0E0").grid(row=2, column=0, sticky="w", pady=4)
+        tk.Label(params_frame, text="Give Me Acid Variation:", bg="#282828", fg="#E0E0E0").grid(row=2, column=0, sticky="w", pady=4)
         self.give_me_acid_style_var = tk.StringVar(value="driving_lead (Peak-Time Driving Acid)")
         gma_style_combo = ttk.Combobox(
             params_frame,
@@ -233,7 +233,7 @@ class AcidGeneratorGUI(tk.Tk):
                 "call_response (Call & Response Hook)",
                 "squelch_roller (Hypnotic Rolling 303)",
                 "climax_drop (Build-up & Climax Drop)",
-                "all (Pack 4 variaciones completas)"
+                "all (Pack of all 4 variations)"
             ],
             width=34,
             state="readonly"
@@ -241,17 +241,17 @@ class AcidGeneratorGUI(tk.Tk):
         gma_style_combo.grid(row=2, column=1, columnspan=3, sticky="w", padx=10, pady=4)
 
         # Estilo de BassAcid Rush (KI/KI 1:17:04)
-        tk.Label(params_frame, text="Estilo Bass Rush (KI/KI):", bg="#282828", fg="#E0E0E0").grid(row=3, column=0, sticky="w", pady=4)
-        self.rush_style_var = tk.StringVar(value="rolling (Galope hipnótico)")
+        tk.Label(params_frame, text="Bass Rush Style (KI/KI):", bg="#282828", fg="#E0E0E0").grid(row=3, column=0, sticky="w", pady=4)
+        self.rush_style_var = tk.StringVar(value="rolling (Hypnotic gallop)")
         rush_style_combo = ttk.Combobox(
             params_frame,
             textvariable=self.rush_style_var,
             values=[
-                "rolling (Galope hipnótico)",
-                "melodic_hook (Hook eufórico trance-acid)",
+                "rolling (Hypnotic gallop)",
+                "melodic_hook (Euphoric trance-acid hook)",
                 "octave_screamer (Squelch & Octave Screamer)",
-                "climax_drop (Clímax pre-drop 4 compases)",
-                "all (Pack 4 variaciones completas)"
+                "climax_drop (4-bar pre-drop climax)",
+                "all (Pack of all 4 variations)"
             ],
             width=34,
             state="readonly"
@@ -259,16 +259,16 @@ class AcidGeneratorGUI(tk.Tk):
         rush_style_combo.grid(row=3, column=1, columnspan=3, sticky="w", padx=10, pady=4)
 
         # Estilo de Kick Hard Techno
-        tk.Label(params_frame, text="Variación Kick Techno:", bg="#282828", fg="#E0E0E0").grid(row=4, column=0, sticky="w", pady=4)
-        self.kick_style_var = tk.StringVar(value="hybrid (Evolución 4 compases)")
+        tk.Label(params_frame, text="Techno Kick Variation:", bg="#282828", fg="#E0E0E0").grid(row=4, column=0, sticky="w", pady=4)
+        self.kick_style_var = tk.StringVar(value="hybrid (4-bar evolution)")
         kick_style_combo = ttk.Combobox(
             params_frame,
             textvariable=self.kick_style_var,
             values=[
-                "hybrid (Evolución 4 compases)",
+                "hybrid (4-bar evolution)",
                 "rolling (Rolling Rumble)",
-                "syncopated (Industrial Sincopado)",
-                "stutter (Schranz / Ametralladora)",
+                "syncopated (Syncopated Industrial)",
+                "stutter (Schranz / Machine Gun)",
                 "offbeat_push (Offbeat Push)",
                 "predrop_break (Pre-Drop Break)"
             ],
@@ -278,10 +278,10 @@ class AcidGeneratorGUI(tk.Tk):
         kick_style_combo.grid(row=4, column=1, columnspan=3, sticky="w", padx=10, pady=4)
 
         # Estilo de artista Acid / Hard (12 escuelas + pack)
-        tk.Label(params_frame, text="Artista Acid / Hard:", bg="#282828", fg="#E0E0E0").grid(row=5, column=0, sticky="w", pady=4)
+        tk.Label(params_frame, text="Acid / Hard Artist:", bg="#282828", fg="#E0E0E0").grid(row=5, column=0, sticky="w", pady=4)
         self.artist_style_var = tk.StringVar(value=self._artist_choice("dax_j"))
         artist_choices = [self._artist_choice(k) for k in ARTIST_STYLES]
-        artist_choices.append("all (pack 12 estilos)")
+        artist_choices.append("all (pack of 12 styles)")
         self.artist_style_combo = ttk.Combobox(
             params_frame,
             textvariable=self.artist_style_var,
@@ -295,7 +295,7 @@ class AcidGeneratorGUI(tk.Tk):
         # Pad para ReplicantWave (acordes sostenidos)
         tk.Label(params_frame, text="Pad (ReplicantWave):", bg="#282828", fg="#E0E0E0").grid(row=6, column=0, sticky="w", pady=4)
         self.pad_style_var = tk.StringVar(value=self._pad_choice("matrix_dark"))
-        pad_choices = ["none (no incluir)"] + [self._pad_choice(k) for k in PAD_STYLES] + ["all (pack 7 pads)"]
+        pad_choices = ["none (leave out)"] + [self._pad_choice(k) for k in PAD_STYLES] + ["all (pack of 7 pads)"]
         pad_combo = ttk.Combobox(
             params_frame,
             textvariable=self.pad_style_var,
@@ -309,7 +309,7 @@ class AcidGeneratorGUI(tk.Tk):
         # Lead para ReplicantWave (línea monofónica)
         tk.Label(params_frame, text="Lead (ReplicantWave):", bg="#282828", fg="#E0E0E0").grid(row=7, column=0, sticky="w", pady=4)
         self.lead_style_var = tk.StringVar(value=self._lead_choice("combat_lead"))
-        lead_choices = ["none (no incluir)"] + [self._lead_choice(k) for k in LEAD_STYLES] + ["all (pack 8 leads)"]
+        lead_choices = ["none (leave out)"] + [self._lead_choice(k) for k in LEAD_STYLES] + ["all (pack of 8 leads)"]
         lead_combo = ttk.Combobox(
             params_frame,
             textvariable=self.lead_style_var,
@@ -323,7 +323,7 @@ class AcidGeneratorGUI(tk.Tk):
         # 3. Botones Generadores Individuales
         gens_frame = tk.LabelFrame(
             main_frame,
-            text=" Generar Patrones ",
+            text=" Generate Patterns ",
             bg="#282828",
             fg="#FF6600",
             font=("Helvetica", 9, "bold"),
@@ -345,7 +345,7 @@ class AcidGeneratorGUI(tk.Tk):
         # Botón para generar el estilo de bajo actualmente seleccionado en el combo
         sel_btn = tk.Button(
             gens_frame,
-            text="⚡ GENERAR ESTILO SELECCIONADO ARRIBA",
+            text="⚡ GENERATE THE STYLE SELECTED ABOVE",
             bg="#006666",
             fg="#00FFCC",
             activebackground="#008888",
@@ -353,60 +353,60 @@ class AcidGeneratorGUI(tk.Tk):
             font=("Helvetica", 9, "bold"),
             bd=1,
             relief="raised",
-            command=self._safe(self.gen_selected_bass, "Estilo Seleccionado")
+            command=self._safe(self.gen_selected_bass, "Selected Style")
         )
         sel_btn.grid(row=0, column=0, sticky="ew", padx=4, pady=3)
-        tk.Label(gens_frame, text="Genera el bajo según el selector principal", bg="#282828", fg="#00FFCC").grid(row=0, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="Generates the bass from the main selector", bg="#282828", fg="#00FFCC").grid(row=0, column=1, sticky="w", padx=8)
 
         # Give Me Acid (A*S*Y*S & Marie Vaunt)
         gma_btn = tk.Button(gens_frame, text="▶ BassAcid (Give Me Acid @ 135 BPM)", **btn_style, command=self._safe(self.gen_bass_give_me_acid, "BassAcid Give Me Acid"))
         gma_btn.grid(row=1, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="Marie Vaunt & A*S*Y*S, slides 303, driving y acentos", bg="#282828", fg="#AAAAAA").grid(row=1, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="Marie Vaunt & A*S*Y*S, 303 slides, drive and accents", bg="#282828", fg="#AAAAAA").grid(row=1, column=1, sticky="w", padx=8)
 
         # Bass 303 Rolling
         b1_btn = tk.Button(gens_frame, text="▶ BassAcid (Rolling 303)", **btn_style, command=self._safe(self.gen_bass_rolling, "BassAcid Rolling 303"))
         b1_btn.grid(row=2, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="4 compases con slides legato y acentos", bg="#282828", fg="#AAAAAA").grid(row=2, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="4 bars with legato slides and accents", bg="#282828", fg="#AAAAAA").grid(row=2, column=1, sticky="w", padx=8)
 
         # Bass Aggressive
         b2_btn = tk.Button(gens_frame, text="▶ BassAcid (Aggressive Marie Vaunt)", **btn_style, command=self._safe(self.gen_bass_aggressive, "BassAcid Aggressive"))
         b2_btn.grid(row=3, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="Frigio/Tritono, screeches agudos de octava", bg="#282828", fg="#AAAAAA").grid(row=3, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="Phrygian/tritone, high octave screeches", bg="#282828", fg="#AAAAAA").grid(row=3, column=1, sticky="w", padx=8)
 
         # Bass Blade (16 notas)
-        b3_btn = tk.Button(gens_frame, text="▶ BassAcid (Blade - 16 notas)", **btn_style, command=self._safe(self.gen_bass_blade, "BassAcid Blade"))
+        b3_btn = tk.Button(gens_frame, text="▶ BassAcid (Blade - 16 notes)", **btn_style, command=self._safe(self.gen_bass_blade, "BassAcid Blade"))
         b3_btn.grid(row=4, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="1 compás, 16 semicorcheas, acentos 303 y slides", bg="#282828", fg="#AAAAAA").grid(row=4, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="1 bar, 16 sixteenths, 303 accents and slides", bg="#282828", fg="#AAAAAA").grid(row=4, column=1, sticky="w", padx=8)
 
         # Bass Rush (KI/KI 1:17:04 Style)
         b4_btn = tk.Button(gens_frame, text="▶ BassAcid Rush (KI/KI 1:17:04)", **btn_style, command=self._safe(self.gen_bass_rush, "BassAcid Rush"))
         b4_btn.grid(row=5, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="Estilo Aeryeen 'Rush', 4 variaciones", bg="#282828", fg="#AAAAAA").grid(row=5, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="Aeryeen 'Rush' style, 4 variations", bg="#282828", fg="#AAAAAA").grid(row=5, column=1, sticky="w", padx=8)
 
         # Kick
         k_btn = tk.Button(gens_frame, text="▶ Acid Kick (4x4 Rumble)", **btn_style, command=self._safe(self.gen_kick, "Acid Kick"))
         k_btn.grid(row=6, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="Bombo 4x4, ghost kicks para rumble y redoble", bg="#282828", fg="#AAAAAA").grid(row=6, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="4x4 kick, ghost kicks for rumble and roll", bg="#282828", fg="#AAAAAA").grid(row=6, column=1, sticky="w", padx=8)
 
         # Hi-Hats
         h_btn = tk.Button(gens_frame, text="▶ Acid Hi-Hats (Rave 16ths)", **btn_style, command=self._safe(self.gen_hats, "Acid Hi-Hats"))
         h_btn.grid(row=7, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="Contratiempos abiertos + galope semicorcheas", bg="#282828", fg="#AAAAAA").grid(row=7, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="Open offbeats + sixteenth gallop", bg="#282828", fg="#AAAAAA").grid(row=7, column=1, sticky="w", padx=8)
 
         # Bass Acid Artists (estilos inspirados en artistas Acid / Hard)
-        a_btn = tk.Button(gens_frame, text="▶ BassAcid Artist (estilo seleccionado)", **btn_style, command=self._safe(self.gen_bass_artist, "BassAcid Artist"))
+        a_btn = tk.Button(gens_frame, text="▶ BassAcid Artist (selected style)", **btn_style, command=self._safe(self.gen_bass_artist, "BassAcid Artist"))
         a_btn.grid(row=8, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="12 escuelas: Dax J, 999999999, I Hate Models, Klangkuenstler...", bg="#282828", fg="#AAAAAA").grid(row=8, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="12 schools: Dax J, 999999999, I Hate Models, Klangkuenstler...", bg="#282828", fg="#AAAAAA").grid(row=8, column=1, sticky="w", padx=8)
 
         # Pad para ReplicantWave
         p_btn = tk.Button(gens_frame, text="▶ Pad (ReplicantWave)", **btn_style, command=self._safe(self.gen_pad, "Pad ReplicantWave"))
         p_btn.grid(row=9, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="Acordes sostenidos para los presets Pad del sintetizador", bg="#282828", fg="#AAAAAA").grid(row=9, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="Sustained chords for the synth's Pad presets", bg="#282828", fg="#AAAAAA").grid(row=9, column=1, sticky="w", padx=8)
 
         # Lead para ReplicantWave
         l_btn = tk.Button(gens_frame, text="▶ Lead (ReplicantWave)", **btn_style, command=self._safe(self.gen_lead, "Lead ReplicantWave"))
         l_btn.grid(row=10, column=0, sticky="ew", padx=4, pady=2)
-        tk.Label(gens_frame, text="Línea monofónica con slides para los presets Lead", bg="#282828", fg="#AAAAAA").grid(row=10, column=1, sticky="w", padx=8)
+        tk.Label(gens_frame, text="Mono line with slides for the Lead presets", bg="#282828", fg="#AAAAAA").grid(row=10, column=1, sticky="w", padx=8)
 
         gens_frame.grid_columnconfigure(0, weight=1)
 
@@ -416,19 +416,19 @@ class AcidGeneratorGUI(tk.Tk):
 
         all_btn = tk.Button(
             bottom_frame,
-            text="★ GENERAR KIT COMPLETO (TODOS LOS PATRONES) ★",
+            text="★ GENERATE FULL KIT (ALL PATTERNS) ★",
             bg="#FF6600",
             fg="#FFFFFF",
             activebackground="#FF8533",
             font=("Helvetica", 11, "bold"),
             bd=2,
             pady=6,
-            command=self._safe(self.gen_all, "Kit completo")
+            command=self._safe(self.gen_all, "Full kit")
         )
         all_btn.pack(fill="x", pady=(0, 6))
 
         # Barra de estado
-        self.status_var = tk.StringVar(value=f"Listo para {self.os_display}. Elige arriba los DAWs de destino.")
+        self.status_var = tk.StringVar(value=f"Ready for {self.os_display}. Pick your target DAWs above.")
         status_bar = tk.Label(
             self,
             textvariable=self.status_var,
@@ -446,34 +446,34 @@ class AcidGeneratorGUI(tk.Tk):
         selected = self.bass_style_var.get().lower()
         if "give me acid" in selected:
             self.bpm_var.set("135.0")
-            self.root_var.set("46 (Bb2 / La#2 - Give Me Acid)")
-            self.status_var.set("Estilo 'Give Me Acid' seleccionado: Tempo ajustado a 135 BPM | Tónica Bb2")
+            self.root_var.set("46 (Bb2 / A#2 - Give Me Acid)")
+            self.status_var.set("'Give Me Acid' selected: tempo set to 135 BPM | Key Bb2")
         elif "rush" in selected:
             self.bpm_var.set("153.0")
             self.root_var.set("53 (F3 / Fa - Rush)")
-            self.status_var.set("Estilo 'Rush' seleccionado: Tempo ajustado a 153 BPM | Tónica F3")
+            self.status_var.set("'Rush' selected: tempo set to 153 BPM | Key F3")
         elif "rolling" in selected:
             self.bpm_var.set("155.0")
             self.root_var.set("50 (D3 / Re)")
-            self.status_var.set("Estilo 'Rolling 303' seleccionado: Tempo ajustado a 155 BPM | Tónica D3")
+            self.status_var.set("'Rolling 303' selected: tempo set to 155 BPM | Key D3")
         elif "aggressive" in selected:
             self.bpm_var.set("155.0")
             self.root_var.set("50 (D3 / Re)")
-            self.status_var.set("Estilo 'Aggressive Marie Vaunt' seleccionado: Tempo ajustado a 155 BPM | Tónica D3")
+            self.status_var.set("'Aggressive Marie Vaunt' selected: tempo set to 155 BPM | Key D3")
         elif "blade" in selected:
             self.bpm_var.set("155.0")
             self.root_var.set("50 (D3 / Re)")
-            self.status_var.set("Estilo 'Blade' seleccionado: Tempo ajustado a 155 BPM | Tónica D3")
+            self.status_var.set("'Blade' selected: tempo set to 155 BPM | Key D3")
 
     def on_daw_toggled(self, daw):
         """Guarda la selección de DAWs; siempre debe quedar al menos uno."""
         selected = [d for d, var in self.daw_vars.items() if var.get()]
         if not selected:
             self.daw_vars[daw].set(True)
-            self.status_var.set("Debe quedar al menos un DAW de destino.")
+            self.status_var.set("At least one target DAW is required.")
             return
         set_active_daws(selected, persist=True)
-        self.status_var.set("Exportando a: " + ", ".join(DAWS[d] for d in selected))
+        self.status_var.set("Exporting to: " + ", ".join(DAWS[d] for d in selected))
 
     def _artist_choice(self, key: str) -> str:
         """Texto legible del selector de artistas."""
@@ -505,13 +505,13 @@ class AcidGeneratorGUI(tk.Tk):
         key = self._pad_key()
         cfg = PAD_STYLES.get(key)
         if cfg is None:
-            self.status_var.set("Pack de pads: 7 texturas con su BPM y tónica propios.")
+            self.status_var.set("Pad pack: 7 textures, each with its own BPM and key.")
             return
         self.bpm_var.set(f"{cfg['bpm']:.1f}")
         self.root_var.set(f"{cfg['root']} ({midi_to_note_name(cfg['root'])})")
         self.status_var.set(
-            f"Pad '{cfg['preset']}' seleccionado: {cfg['bpm']:.0f} BPM | "
-            f"Tónica {midi_to_note_name(cfg['root'])} | Voicing {cfg['voicing']}"
+            f"Pad '{cfg['preset']}' selected: {cfg['bpm']:.0f} BPM | "
+            f"Key {midi_to_note_name(cfg['root'])} | Voicing {cfg['voicing']}"
         )
 
     def on_lead_selected(self, event=None):
@@ -519,13 +519,13 @@ class AcidGeneratorGUI(tk.Tk):
         key = self._lead_key()
         cfg = LEAD_STYLES.get(key)
         if cfg is None:
-            self.status_var.set("Pack de leads: 8 líneas con su BPM y tónica propios.")
+            self.status_var.set("Lead pack: 8 lines, each with its own BPM and key.")
             return
         self.bpm_var.set(f"{cfg['bpm']:.1f}")
         self.root_var.set(f"{cfg['root']} ({midi_to_note_name(cfg['root'])})")
         self.status_var.set(
-            f"Lead '{cfg['preset']}' seleccionado: {cfg['bpm']:.0f} BPM | "
-            f"Tónica {midi_to_note_name(cfg['root'])}"
+            f"Lead '{cfg['preset']}' selected: {cfg['bpm']:.0f} BPM | "
+            f"Key {midi_to_note_name(cfg['root'])}"
         )
 
     def on_artist_selected(self, event=None):
@@ -533,15 +533,15 @@ class AcidGeneratorGUI(tk.Tk):
         key = self._artist_key()
         cfg = ARTIST_STYLES.get(key)
         if cfg is None:
-            self.status_var.set("Pack de artistas: se generarán los 12 estilos con su BPM y tónica propios.")
+            self.status_var.set("Artist pack: all 12 styles will be generated with their own BPM and key.")
             return
         self.bpm_var.set(f"{cfg['bpm']:.1f}")
         self.root_var.set(f"{cfg['root']} ({midi_to_note_name(cfg['root'])})")
         kick_map = {
-            "hybrid": "hybrid (Evolución 4 compases)",
+            "hybrid": "hybrid (4-bar evolution)",
             "rolling": "rolling (Rolling Rumble)",
-            "syncopated": "syncopated (Industrial Sincopado)",
-            "stutter": "stutter (Schranz / Ametralladora)",
+            "syncopated": "syncopated (Syncopated Industrial)",
+            "stutter": "stutter (Schranz / Machine Gun)",
             "offbeat_push": "offbeat_push (Offbeat Push)",
             "predrop_break": "predrop_break (Pre-Drop Break)",
         }
@@ -558,8 +558,8 @@ class AcidGeneratorGUI(tk.Tk):
             self.lead_style_var.set(self._lead_choice(lead_k))
 
         self.status_var.set(
-            f"Artista '{cfg['artist']}' seleccionado: {cfg['bpm']:.0f} BPM | "
-            f"Tónica {midi_to_note_name(cfg['root'])} ({cfg['root']}) | Kick {k_style} | "
+            f"Artist '{cfg['artist']}' selected: {cfg['bpm']:.0f} BPM | "
+            f"Key {midi_to_note_name(cfg['root'])} ({cfg['root']}) | Kick {k_style} | "
             f"Pad {PAD_STYLES.get(pad_k, {}).get('preset', pad_k)} | "
             f"Lead {LEAD_STYLES.get(lead_k, {}).get('preset', lead_k)}"
         )
@@ -568,7 +568,7 @@ class AcidGeneratorGUI(tk.Tk):
         """Permite elegir la carpeta de clips de un DAW."""
         current = get_library_dir(daw)
         new_dir = filedialog.askdirectory(
-            title=f"Carpeta de clips para {DAWS[daw]}",
+            title=f"Clip folder for {DAWS[daw]}",
             initialdir=str(current.parent if current.exists() else Path.home())
         )
         if new_dir:
@@ -578,7 +578,7 @@ class AcidGeneratorGUI(tk.Tk):
             target.mkdir(parents=True, exist_ok=True)
             set_library_dir(daw, target)
             self.dir_vars[daw].set(str(get_library_dir(daw)))
-            self.status_var.set(f"✔ Ruta de {DAWS[daw]}: {target}")
+            self.status_var.set(f"✔ {DAWS[daw]} folder: {target}")
 
     def _safe(self, action, label):
         """Envuelve un callback del generador capturando errores y reportándolos en la UI."""
@@ -586,8 +586,8 @@ class AcidGeneratorGUI(tk.Tk):
             try:
                 action()
             except Exception as e:
-                self.status_var.set(f"ERROR en {label}: {e}")
-                messagebox.showerror("Error al generar", f"No se pudo generar {label}:\n{e}")
+                self.status_var.set(f"ERROR in {label}: {e}")
+                messagebox.showerror("Generation error", f"Could not generate {label}:\n{e}")
         return runner
 
     def get_params(self):
@@ -629,7 +629,7 @@ class AcidGeneratorGUI(tk.Tk):
         bpm, root_midi, _, _, gma_style, _ = self.get_params()
         if gma_style == "all":
             pack = generate_all_give_me_acid_variations(bpm=bpm, root_note=root_midi)
-            self.status_var.set("OK: ¡Pack Give Me Acid generado (4 variaciones)!")
+            self.status_var.set("OK: Give Me Acid pack generated (4 variations)!")
         else:
             out = build_timestamped_filename(give_me_acid_output_stem(gma_style), directory=SCRIPT_DIR / "output")
             paths, notes = generate_bass_acid_give_me_acid(
@@ -638,25 +638,25 @@ class AcidGeneratorGUI(tk.Tk):
                 style=gma_style,
                 output_path=out
             )
-            self.status_var.set(f"OK: Generado Give Me Acid '{out.name}' ({notes} notas - {gma_style})")
+            self.status_var.set(f"OK: Generated Give Me Acid '{out.name}' ({notes} notes - {gma_style})")
 
     def gen_bass_rolling(self):
         bpm, root_midi, _, _, _, _ = self.get_params()
         out = build_timestamped_filename(BASS_ROLLING_STEM, directory=SCRIPT_DIR / "output")
         paths, notes = generate_bass_acid(bpm=bpm, root_note=root_midi, output_path=out)
-        self.status_var.set(f"OK: Generado '{out.name}' ({notes} notas)")
+        self.status_var.set(f"OK: Generated '{out.name}' ({notes} notes)")
 
     def gen_bass_aggressive(self):
         bpm, root_midi, _, _, _, _ = self.get_params()
         out = build_timestamped_filename(BASS_AGGRESSIVE_STEM, directory=SCRIPT_DIR / "output")
         paths, notes = generate_bass_acid_aggressive(bpm=bpm, root_note=root_midi, output_path=out)
-        self.status_var.set(f"OK: Generado '{out.name}' ({notes} notas)")
+        self.status_var.set(f"OK: Generated '{out.name}' ({notes} notes)")
 
     def gen_bass_blade(self):
         bpm, root_midi, _, _, _, _ = self.get_params()
         out = build_timestamped_filename(BASS_BLADE_STEM, directory=SCRIPT_DIR / "output")
         paths, notes = generate_bass_acid_blade(bpm=bpm, root_note=root_midi, output_path=out)
-        self.status_var.set(f"OK: Generado '{out.name}' ({notes} notas)")
+        self.status_var.set(f"OK: Generated '{out.name}' ({notes} notes)")
 
     def gen_kick(self):
         bpm, _, kick_style, _, _, _ = self.get_params()
@@ -668,7 +668,7 @@ class AcidGeneratorGUI(tk.Tk):
                 art_dir.mkdir(parents=True, exist_ok=True)
                 out = build_timestamped_filename(kick_output_stem(kick_style, 4, artist_style=k), directory=art_dir)
                 generate_acid_kick(bpm=None, note=36, total_bars=4, style=kick_style, artist_style=k, output_path=out)
-            self.status_var.set("OK: ¡Pack de 12 Acid Kicks por artista generado en carpetas por artista!")
+            self.status_var.set("OK: Pack of 12 artist Acid Kicks generated in per-artist folders!")
             return
 
         active_artist = artist_key if artist_key in ARTIST_STYLES else None
@@ -687,7 +687,7 @@ class AcidGeneratorGUI(tk.Tk):
             output_path=out,
         )
         label = ARTIST_STYLES[active_artist]["artist"] if active_artist else kick_style.upper()
-        self.status_var.set(f"OK: Generado Kick {label} '{out.name}' ({mains + ghosts} hits)")
+        self.status_var.set(f"OK: Generated Kick {label} '{out.name}' ({mains + ghosts} hits)")
 
     def gen_hats(self):
         bpm, _, _, _, _, _ = self.get_params()
@@ -697,7 +697,7 @@ class AcidGeneratorGUI(tk.Tk):
         target_dir.mkdir(parents=True, exist_ok=True)
         out = build_timestamped_filename(HAT_STEM, directory=target_dir)
         paths, count = generate_acid_hat(bpm=bpm, note=42, output_path=out)
-        self.status_var.set(f"OK: Generado '{out.name}' ({count} hits)")
+        self.status_var.set(f"OK: Generated '{out.name}' ({count} hits)")
 
     def gen_bass_rush(self):
         bpm, root_midi, _, rush_style, _, _ = self.get_params()
@@ -707,11 +707,11 @@ class AcidGeneratorGUI(tk.Tk):
         target_dir.mkdir(parents=True, exist_ok=True)
         if rush_style == "all":
             pack = generate_all_rush_variations(bpm=bpm, root_note=root_midi)
-            self.status_var.set("OK: ¡Pack BassAcid Rush generado (4 variaciones)!")
+            self.status_var.set("OK: BassAcid Rush pack generated (4 variations)!")
         else:
             out = build_timestamped_filename(rush_output_stem(rush_style), directory=target_dir)
             paths, notes = generate_bass_acid_rush(bpm=bpm, root_note=root_midi, style=rush_style, output_path=out)
-            self.status_var.set(f"OK: Generado Rush '{out.name}' ({notes} notas - Estilo {rush_style})")
+            self.status_var.set(f"OK: Generated Rush '{out.name}' ({notes} notes - Style {rush_style})")
 
     def gen_bass_artist(self):
         """Genera el estilo de artista seleccionado o el pack completo de 12."""
@@ -725,7 +725,7 @@ class AcidGeneratorGUI(tk.Tk):
                 art_dir.mkdir(parents=True, exist_ok=True)
                 out = build_timestamped_filename(artist_output_stem(k), directory=art_dir)
                 generate_bass_acid_artist(style=k, bpm=None, root_note=None, output_path=out)
-            self.status_var.set("OK: ¡Pack de 12 artistas Acid/Hard generado en carpetas por artista!")
+            self.status_var.set("OK: Pack of 12 Acid/Hard artists generated in per-artist folders!")
         else:
             art_dir = out_dir / ARTIST_STYLES[key]["stem"]
             art_dir.mkdir(parents=True, exist_ok=True)
@@ -737,7 +737,7 @@ class AcidGeneratorGUI(tk.Tk):
                 output_path=out,
             )
             self.status_var.set(
-                f"OK: Generado '{out.name}' ({notes} notas - {ARTIST_STYLES[key]['artist']})"
+                f"OK: Generated '{out.name}' ({notes} notes - {ARTIST_STYLES[key]['artist']})"
             )
 
     def gen_pad(self):
@@ -753,7 +753,7 @@ class AcidGeneratorGUI(tk.Tk):
             for k in PAD_STYLES:
                 out = build_timestamped_filename(pad_output_stem(k), directory=target_dir)
                 generate_pad_pattern(style=k, bpm=None, root_note=None, output_path=out)
-            self.status_var.set("OK: ¡Pack de 7 pads para ReplicantWave generado!")
+            self.status_var.set("OK: Pack of 7 ReplicantWave pads generated!")
             return
 
         out = build_timestamped_filename(pad_output_stem(key), directory=target_dir)
@@ -761,7 +761,7 @@ class AcidGeneratorGUI(tk.Tk):
             style=key, bpm=bpm, root_note=root_midi, output_path=out
         )
         self.status_var.set(
-            f"OK: Generado '{out.name}' ({notes} notas - Pad {PAD_STYLES[key]['preset']})"
+            f"OK: Generated '{out.name}' ({notes} notes - Pad {PAD_STYLES[key]['preset']})"
         )
 
     def gen_lead(self):
@@ -777,7 +777,7 @@ class AcidGeneratorGUI(tk.Tk):
             for k in LEAD_STYLES:
                 out = build_timestamped_filename(lead_output_stem(k), directory=target_dir)
                 generate_lead_pattern(style=k, bpm=None, root_note=None, output_path=out, export_replicantwave=True)
-            self.status_var.set("OK: ¡Pack de 8 leads para ReplicantWave generado!")
+            self.status_var.set("OK: Pack of 8 ReplicantWave leads generated!")
             return
 
         out = build_timestamped_filename(lead_output_stem(key), directory=target_dir)
@@ -785,7 +785,7 @@ class AcidGeneratorGUI(tk.Tk):
             style=key, bpm=bpm, root_note=root_midi, output_path=out, export_replicantwave=True
         )
         self.status_var.set(
-            f"OK: Generado '{out.name}' ({notes} notas - Lead {LEAD_STYLES[key]['preset']})"
+            f"OK: Generated '{out.name}' ({notes} notes - Lead {LEAD_STYLES[key]['preset']})"
         )
 
     def _set_tag(self) -> str:
@@ -865,7 +865,7 @@ class AcidGeneratorGUI(tk.Tk):
 
         total = 7 + artist_total + pad_total + lead_total
         self.status_var.set(
-            f"OK: ¡Kit completo de {total} pistas generado — set '{namer.tag}', "
+            f"OK: Full kit of {total} tracks generated — set '{namer.tag}', "
             f"{namer.count} clips ({ts.rstrip('_')})!"
         )
 
@@ -873,7 +873,7 @@ class AcidGeneratorGUI(tk.Tk):
         try:
             open_folder(get_library_dir(daw))
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo abrir la carpeta: {e}")
+            messagebox.showerror("Error", f"Could not open the folder: {e}")
 
 
 if __name__ == "__main__":

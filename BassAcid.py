@@ -131,12 +131,12 @@ def generate_bass_acid(
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Generador de BassAcid (Rolling 303) para Bitwig y REAPER")
-    parser.add_argument("--bpm", type=float, default=155.0, help="Tempo en BPM (default: 155.0)")
-    parser.add_argument("--root", type=str, default="50", help="Nota raíz MIDI o nombre (default: 50 / D3)")
-    parser.add_argument("--bars", type=int, default=4, help="Cantidad de compases (default: 4)")
-    parser.add_argument("--seed", type=int, default=None, help="Semilla aleatoria opcional")
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para el archivo .mid")
+    parser = argparse.ArgumentParser(description="BassAcid (Rolling 303) generator for Bitwig and REAPER")
+    parser.add_argument("--bpm", type=float, default=155.0, help="Tempo in BPM (default: 155.0)")
+    parser.add_argument("--root", type=str, default="50", help="Root note, MIDI number or name (default: 50 / D3)")
+    parser.add_argument("--bars", type=int, default=4, help="Number of bars (default: 4)")
+    parser.add_argument("--seed", type=int, default=None, help="Optional random seed")
+    parser.add_argument("--output", type=str, default=None, help="Output path for the .mid file")
 
     args = parser.parse_args()
 
@@ -153,9 +153,9 @@ def main():
         output_path=args.output
     )
 
-    print(f"\n[OK] BassAcid (Rolling 303) generado:")
-    print(f"  • Notas colocadas: {count}")
-    print(f"  • Tempo: {args.bpm} BPM | Compases: {args.bars} | Raíz: {root_midi}")
+    print(f"\n[OK] BassAcid (Rolling 303) generated:")
+    print(f"  • Notes placed: {count}")
+    print(f"  • Tempo: {args.bpm} BPM | Bars: {args.bars} | Root: {root_midi}")
     for p in saved_paths:
         print(f"  -> {p}")
 

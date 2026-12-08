@@ -84,7 +84,7 @@ def load_config() -> dict:
             with open(CONFIG_FILE, "r", encoding="utf-8") as f:
                 return json.load(f)
         except Exception as e:
-            print(f"[Aviso] No se pudo leer {CONFIG_FILE.name}: {e}")
+            print(f"[Warning] Could not read {CONFIG_FILE.name}: {e}")
     return {}
 
 
@@ -94,7 +94,7 @@ def save_config(config: dict):
         with open(CONFIG_FILE, "w", encoding="utf-8") as f:
             json.dump(config, f, indent=2, ensure_ascii=False)
     except Exception as e:
-        print(f"[Aviso] No se pudo guardar {CONFIG_FILE.name}: {e}")
+        print(f"[Warning] Could not save {CONFIG_FILE.name}: {e}")
 
 
 def get_active_daws() -> List[str]:
@@ -110,7 +110,7 @@ def set_active_daws(daws: List[str], persist: bool = False):
     global _daws_override
     selected = [d for d in DAWS if d in daws]
     if not selected:
-        raise ValueError("Selecciona al menos un DAW: " + ", ".join(DAWS))
+        raise ValueError("Select at least one DAW: " + ", ".join(DAWS))
     if persist:
         config = load_config()
         config["daws"] = selected
@@ -166,22 +166,22 @@ def prompt_and_configure_clips_dir(daw: str) -> Path:
     suggested = get_library_dir(daw)
 
     print("\n" + "=" * 65)
-    print(f"  CARPETA DE CLIPS PARA {DAWS[daw].upper()} - [{os_display}]")
+    print(f"  CLIP FOLDER FOR {DAWS[daw].upper()} - [{os_display}]")
     print("=" * 65)
-    print(f"Ruta actual: {suggested}")
-    print("  [Enter]  Confirmar esta ruta")
-    print("  [Ruta]   Ingresar otra ruta completa")
+    print(f"Current path: {suggested}")
+    print("  [Enter]  Keep this path")
+    print("  [Path]   Type another full path")
     print("-" * 65)
 
     try:
-        user_input = input("Carpeta de clips: ").strip()
+        user_input = input("Clip folder: ").strip()
     except (EOFError, KeyboardInterrupt):
-        print("\nManteniendo la ruta actual.")
+        print("\nKeeping the current path.")
         user_input = ""
 
     chosen_path = Path(user_input).expanduser() if user_input else suggested
     set_library_dir(daw, chosen_path)
-    print(f"✔ Guardado para {DAWS[daw]}: {chosen_path}\n")
+    print(f"✔ Saved for {DAWS[daw]}: {chosen_path}\n")
     return chosen_path
 
 
@@ -198,13 +198,13 @@ def open_folder(path: Union[str, Path]):
             # os.startfile solo existe en Windows; se resuelve en tiempo de ejecución
             opener = getattr(os, "startfile", None)
             if opener is None:
-                raise RuntimeError("os.startfile no está disponible en esta plataforma")
+                raise RuntimeError("os.startfile is not available on this platform")
             opener(str(p))
         else:
             # Linux y BSD
             subprocess.Popen(["xdg-open", str(p)])
     except Exception as e:
-        print(f"[Aviso] No se pudo abrir el explorador de archivos: {e}")
+        print(f"[Warning] Could not open the file browser: {e}")
 
 
 def get_timestamp_prefix() -> str:
@@ -344,9 +344,9 @@ class KitNamer:
             index += 1
 
         raise RuntimeError(
-            f"Sin correlativos libres ({self.MAX_INDEX}) para '{clean_name}' "
-            f"con la etiqueta '{self.tag or 'kit'}' en este minuto. "
-            "Usa otra etiqueta con --set-name."
+            f"No free sequence numbers ({self.MAX_INDEX}) for '{clean_name}' "
+            f"with tag '{self.tag or 'kit'}' in this minute. "
+            "Use another tag with --set-name."
         )
 
     def _index_taken(self, index: int) -> bool:
@@ -523,7 +523,7 @@ def jaccard(a: List[int], b: List[int]) -> float:
     """Similitud de Jaccard entre dos rejillas: 1.0 = idénticas, 0.0 = disjuntas."""
     na, nb = len(a), len(b)
     if na != nb:
-        raise ValueError(f"Rejillas de distinto tamaño: {na} vs {nb}")
+        raise ValueError(f"Grids of different size: {na} vs {nb}")
     sa = {i for i, v in enumerate(a) if v}
     sb = {i for i, v in enumerate(b) if v}
     if not sa and not sb:
@@ -606,7 +606,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 2,
         "pad_style": "matrix_dark",
         "lead_style": "combat_lead",
-        "desc": "Groove euclidiano de warehouse británico con shuffle 909 (swing 0.10), huecos de respiración y tensión frigia/tritono.",
+        "desc": "British warehouse Euclidean groove with 909 shuffle (swing 0.10), breathing gaps and phrygian/tritone tension.",
     },
     "chris_liebing": {
         "artist": "Chris Liebing",
@@ -638,7 +638,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 2,
         "pad_style": "corpo_cathedral",
         "lead_style": "razor_lead",
-        "desc": "Sub-secuencia modular polimétrica (pasos 2-7-12) que esquiva el pulso 1, registro grave profundo sin chillidos rave.",
+        "desc": "Polymetric modular sub-sequence (steps 2-7-12) that dodges beat 1, deep low register with no rave screams.",
     },
     "999999999": {
         "artist": "999999999",
@@ -670,7 +670,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 3,
         "pad_style": "cryo_sleep",
         "lead_style": "sync_screamer",
-        "desc": "Asalto hardware 303+909 con ratchets de fusa 1/32 ('r'), decay de filtro ultra-corto (gate 0.24) y saltos de doble octava.",
+        "desc": "303+909 hardware assault with 1/32 ratchets ('r'), ultra-short filter decay (gate 0.24) and double-octave jumps.",
     },
     "sara_landry": {
         "artist": "Sara Landry",
@@ -702,7 +702,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 2,
         "pad_style": "neon_rain",
         "lead_style": "extra_terra",
-        "desc": "Galope psy-techno ('.gxX') con silencio total en los 4 bombos (pasos 1, 5, 9, 13) y empuje acentuado en la 4ª semicorchea.",
+        "desc": "Psy-techno gallop ('.gxX') with full silence on the 4 kicks (steps 1, 5, 9, 13) and an accented push on the 4th sixteenth.",
     },
     "i_hate_models": {
         "artist": "I Hate Models",
@@ -734,7 +734,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 2,
         "pad_style": "synthetic_tears",
         "lead_style": "neon_blade",
-        "desc": "Arpegio EBM melancólico 3-contra-4 con notas ligadas de varios pasos ('_') y slides expresivos sobre 6ª, 7ª y 9ª.",
+        "desc": "Melancholic 3-against-4 EBM arpeggio with multi-step tied notes ('_') and expressive slides on the 6th, 7th and 9th.",
     },
     "amelie_lens": {
         "artist": "Amelie Lens",
@@ -766,7 +766,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 2,
         "pad_style": "ghost_choir",
         "lead_style": "neon_samurai",
-        "desc": "Rebote limpio en las corcheas a contratiempo (pasos 3, 7, 11, 15) dejando libre el bombo, con pickups fantasma en el compás B.",
+        "desc": "Clean off-beat eighth bounce (steps 3, 7, 11, 15) leaving room for the kick, with ghost pickups in bar B.",
     },
     "charlotte_de_witte": {
         "artist": "Charlotte de Witte",
@@ -798,7 +798,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 2,
         "pad_style": "matrix_dark",
         "lead_style": "combat_lead",
-        "desc": "Pares hipnóticos de semicorcheas sobre nota pedal seguidos de vacíos de dos pasos para el rumble oscuro de KNTXT.",
+        "desc": "Hypnotic sixteenth pairs on a pedal note followed by two-step gaps for the dark KNTXT rumble.",
     },
     "boston_168": {
         "artist": "Boston 168",
@@ -830,7 +830,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 3,
         "pad_style": "braindance_memory",
         "lead_style": "void_screamer",
-        "desc": "Acid analógico líquido a 126 BPM estilo 'Oblivion': solo 3 ataques por compás con ligaduras de 4 pasos ('___') y portamentos profundos.",
+        "desc": "Liquid analog acid at 126 BPM in the 'Oblivion' style: only 3 hits per bar with 4-step ties ('___') and deep portamento.",
     },
     "reinier_zonneveld": {
         "artist": "Reinier Zonneveld",
@@ -862,7 +862,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 2,
         "pad_style": "neon_rain",
         "lead_style": "laser_katana",
-        "desc": "Subibaja de octava 'xX.x' en cada tiempo: tónica grave en el pulso, octava acentuada en la 2ª semicorchea y hueco en la 3ª.",
+        "desc": "Octave seesaw 'xX.x' on every beat: low root on the beat, accented octave on the 2nd sixteenth and a gap on the 3rd.",
     },
     "t78": {
         "artist": "T78",
@@ -894,7 +894,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 2,
         "pad_style": "braindance_memory",
         "lead_style": "sync_screamer",
-        "desc": "Hook de pregunta y respuesta estilo 'Acid Lick' a 132 BPM: gate staccato (0.32), swing marcado (0.14) y bolsillo de silencio central.",
+        "desc": "'Acid Lick' style call-and-response hook at 132 BPM: staccato gate (0.32), heavy swing (0.14) and a central pocket of silence.",
     },
     "hardfloor": {
         "artist": "Hardfloor",
@@ -926,7 +926,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 1,
         "pad_style": "synthetic_tears",
         "lead_style": "extra_terra",
-        "desc": "Funk 303 sincopado estilo 'Acperience 1' (1992): slides ligados que cruzan el pulso ('s_') y saltos psicodélicos de 5ª y 8ª.",
+        "desc": "Syncopated 303 funk in the 'Acperience 1' (1992) style: tied slides across the beat ('s_') and psychedelic 5th and octave jumps.",
     },
     "klangkuenstler": {
         "artist": "Klangkuenstler",
@@ -958,7 +958,7 @@ ARTIST_RHYTHM_PROFILES: Dict[str, Dict[str, Any]] = {
         "humanize": 3,
         "pad_style": "corpo_cathedral",
         "lead_style": "razor_lead",
-        "desc": "Stabs metálicos de Schranz alemán (gate 0.20) a contratiempo con ametralladoras de fusas 1/32 ('r') y disonancia de semitono/tritono.",
+        "desc": "Metallic off-beat German Schranz stabs (gate 0.20) with 1/32 machine-gun bursts ('r') and semitone/tritone dissonance.",
     },
 }
 
@@ -973,12 +973,12 @@ def validate_rhythm_signature(key: str, cfg: Dict[str, Any]) -> None:
     for campo in ("skeleton_a", "skeleton_b"):
         patron = cfg.get(campo)
         if not isinstance(patron, str) or len(patron) != 16:
-            raise ValueError(f"{key}.{campo} debe tener 16 pasos; tiene {patron!r}")
+            raise ValueError(f"{key}.{campo} must have 16 steps; got {patron!r}")
         sobrantes = set(patron) - VALID_RHYTHM_SYMBOLS
         if sobrantes:
-            raise ValueError(f"{key}.{campo} usa símbolos inválidos: {sorted(sobrantes)}")
+            raise ValueError(f"{key}.{campo} uses invalid symbols: {sorted(sobrantes)}")
         if not any(c in "xXgsr" for c in patron):
-            raise ValueError(f"{key}.{campo} no tiene ni una nota")
+            raise ValueError(f"{key}.{campo} has no notes")
         # Una ligadura '_' requiere una nota activa previa en el mismo compás
         seen_note = False
         for ch in patron:
@@ -987,42 +987,42 @@ def validate_rhythm_signature(key: str, cfg: Dict[str, Any]) -> None:
             elif ch == "." and not seen_note:
                 continue
             elif ch == "_" and not seen_note:
-                raise ValueError(f"{key}.{campo} empieza con ligadura '_' sin nota previa")
+                raise ValueError(f"{key}.{campo} starts with a tie '_' with no previous note")
 
     frase = cfg.get("phrase", "ABAB")
     if len(frase) != 4 or set(frase) - {"A", "B"}:
-        raise ValueError(f"{key}.phrase debe ser 4 compases A/B; es {frase!r}")
+        raise ValueError(f"{key}.phrase must be 4 A/B bars; got {frase!r}")
 
     gates = cfg.get("gate")
     if not gates or len(gates) != 4 or any(g <= 0 for g in gates):
-        raise ValueError(f"{key}.gate debe ser cuatro duraciones positivas; es {gates!r}")
+        raise ValueError(f"{key}.gate must be four positive durations; got {gates!r}")
 
     if not cfg.get("contour"):
-        raise ValueError(f"{key}.contour no puede estar vacío")
+        raise ValueError(f"{key}.contour cannot be empty")
 
     # Validar firma de bombo del artista si está definida
     if "kick_a" in cfg or "kick_b" in cfg:
         for kcampo in ("kick_a", "kick_b"):
             kpat = cfg.get(kcampo)
             if not isinstance(kpat, str) or len(kpat) != 16:
-                raise ValueError(f"{key}.{kcampo} debe tener 16 pasos; tiene {kpat!r}")
+                raise ValueError(f"{key}.{kcampo} must have 16 steps; got {kpat!r}")
             ksob = set(kpat) - VALID_RHYTHM_SYMBOLS
             if ksob:
-                raise ValueError(f"{key}.{kcampo} usa símbolos inválidos: {sorted(ksob)}")
+                raise ValueError(f"{key}.{kcampo} uses invalid symbols: {sorted(ksob)}")
             if not any(c in "xXgsr" for c in kpat):
-                raise ValueError(f"{key}.{kcampo} no tiene ningún golpe")
+                raise ValueError(f"{key}.{kcampo} has no hits")
             seen_k = False
             for ch in kpat:
                 if ch in "xXgsr":
                     seen_k = True
                 elif ch == "_" and not seen_k:
-                    raise ValueError(f"{key}.{kcampo} empieza con ligadura '_' sin golpe previo")
+                    raise ValueError(f"{key}.{kcampo} starts with a tie '_' with no previous hit")
         kfrase = cfg.get("kick_phrase", "ABAB")
         if len(kfrase) != 4 or set(kfrase) - {"A", "B"}:
-            raise ValueError(f"{key}.kick_phrase debe ser 4 compases A/B; es {kfrase!r}")
+            raise ValueError(f"{key}.kick_phrase must be 4 A/B bars; got {kfrase!r}")
         kgates = cfg.get("kick_gate")
         if not kgates or len(kgates) != 4 or any(g <= 0 for g in kgates):
-            raise ValueError(f"{key}.kick_gate debe ser cuatro duraciones positivas; es {kgates!r}")
+            raise ValueError(f"{key}.kick_gate must be four positive durations; got {kgates!r}")
 
 
 for _k, _c in ARTIST_RHYTHM_PROFILES.items():
@@ -1077,8 +1077,8 @@ def get_artist_rhythm_profile(identifier: str) -> Dict[str, Any]:
     key = resolve_artist_key(identifier)
     if key is None:
         raise ValueError(
-            f"Estilo desconocido: {identifier!r}. "
-            f"Disponibles: {', '.join(ARTIST_RHYTHM_PROFILES)}"
+            f"Unknown style: {identifier!r}. "
+            f"Available: {', '.join(ARTIST_RHYTHM_PROFILES)}"
         )
     return ARTIST_RHYTHM_PROFILES[key]
 
@@ -1703,7 +1703,7 @@ def note_name_to_midi(val: Union[str, int]) -> int:
         # MIDI estándar: C4 = 60
         return max(0, min(127, (octave + 1) * 12 + notes[name]))
 
-    raise ValueError(f"Formato de nota desconocido: {val}")
+    raise ValueError(f"Unknown note format: {val}")
 
 
 class MidiTrack:
@@ -1831,7 +1831,7 @@ class MidiSequence:
                     if seq_file.exists():
                         (target_dir / seq_file.name).write_bytes(seq_file.read_bytes())
                 except Exception as e:
-                    print(f"[Aviso] No se pudo copiar a {DAWS[daw]}: {e}")
+                    print(f"[Warning] Could not copy to {DAWS[daw]}: {e}")
 
         return saved_paths
 

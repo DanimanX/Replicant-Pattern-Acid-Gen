@@ -89,7 +89,7 @@ LEAD_STYLES: Dict[str, Dict[str, Any]] = {
             (24, 7, 6, 110, False),
             (30, 3, 2, 96, False),
         ],
-        "desc": "Notas largas y saltos de 5ª/8ª: tema heroico sobre la ciudad.",
+        "desc": "Long notes and 5th/octave jumps: heroic theme over the city.",
     },
     "sync_screamer": {
         "preset": "Overclocked Sync Screamer",
@@ -107,7 +107,7 @@ LEAD_STYLES: Dict[str, Dict[str, Any]] = {
             (12, 1, 0.9, 98, False), (13, 13, 0.9, 127, True),
             (14, 3, 0.9, 96, False), (15, 12, 0.9, 127, True),
         ],
-        "desc": "Semicorcheas alternando octava y 2ª menor, todo con slide: grito sync.",
+        "desc": "Sixteenths alternating octave and minor 2nd, all slid: sync scream.",
     },
     "razor_lead": {
         "preset": "Nightside Razor Lead",
@@ -125,7 +125,7 @@ LEAD_STYLES: Dict[str, Dict[str, Any]] = {
             (12, 0, 0.35, 106, False), (13, 6, 0.30, 98, False),
             (14, 1, 0.35, 96, False), (15, 0, 0.40, 127, False),
         ],
-        "desc": "Stabs cortos sobre tónica, b2 y tritono: filo de navaja, sin aire.",
+        "desc": "Short stabs on root, b2 and tritone: razor edge, no air.",
     },
     "laser_katana": {
         "preset": "Laser Katana",
@@ -150,7 +150,7 @@ LEAD_STYLES: Dict[str, Dict[str, Any]] = {
             (13, 3, 0.4, 92, False), (13.5, 1, 0.4, 90, False),
             (14, 0, 0.6, 118, False), (15, 12, 0.5, 127, True),
         ],
-        "desc": "Ráfagas de fusas ascendentes y descendentes: filo láser, muy rápido.",
+        "desc": "Rising and falling 32nd bursts: laser edge, very fast.",
     },
     "neon_samurai": {
         "preset": "Neon Samurai Lead",
@@ -167,7 +167,7 @@ LEAD_STYLES: Dict[str, Dict[str, Any]] = {
             (22, 7, 2, 100, False), (24, 12, 6, 116, True),
             (30, 10, 2, 100, False),
         ],
-        "desc": "Pentatónica menor con llamada y respuesta: melodía de samurái.",
+        "desc": "Minor pentatonic call and response: samurai melody.",
     },
     "combat_lead": {
         "preset": "Cyberpunk 2077 Combat Lead",
@@ -183,7 +183,7 @@ LEAD_STYLES: Dict[str, Dict[str, Any]] = {
             (12, 3, 1.2, 102, False), (14, 5, 0.9, 96, False),
             (15, 0, 0.9, 106, False),
         ],
-        "desc": "Riff de corcheas con acentos fuera de pulso: pegada de combate.",
+        "desc": "Eighth-note riff with off-beat accents: combat punch.",
     },
     "void_screamer": {
         "preset": "Void Screamer Lead",
@@ -197,7 +197,7 @@ LEAD_STYLES: Dict[str, Dict[str, Any]] = {
             (16, 15, 6, 116, True), (22, 12, 2, 104, False),
             (24, 10, 8, 98, False),
         ],
-        "desc": "Notas muy largas con un grito de octava al final: vacío y presión.",
+        "desc": "Very long notes with a final octave scream: void and pressure.",
     },
     "extra_terra": {
         "preset": "Extra Terra Cyber Lead",
@@ -214,7 +214,7 @@ LEAD_STYLES: Dict[str, Dict[str, Any]] = {
             (20, 3, 2, 110, False), (22, 2, 2, 98, False),
             (24, 0, 6, 114, False),
         ],
-        "desc": "Hook melódico midtempo, grados 1-3-5-7 con resolución a la tónica.",
+        "desc": "Midtempo melodic hook, degrees 1-3-5-7 resolving to the root.",
     },
 }
 
@@ -234,7 +234,7 @@ def get_lead_style(style: str) -> Dict[str, Any]:
     key = style.lower().strip()
     if key not in LEAD_STYLES:
         raise ValueError(
-            f"Estilo de lead desconocido: {style!r}. Disponibles: {', '.join(LEAD_STYLES)}"
+            f"Unknown lead style: {style!r}. Available: {', '.join(LEAD_STYLES)}"
         )
     return LEAD_STYLES[key]
 
@@ -327,7 +327,7 @@ def to_replicantwave_steps(
             slots[index] = step
 
     if not slots:
-        raise ValueError("El patrón está vacío: no hay pasos que exportar")
+        raise ValueError("The pattern is empty: there are no steps to export")
 
     last = max(slots)
 
@@ -365,7 +365,7 @@ def format_replicantwave_snippet(
         for o, v, g, s, a in steps
     )
     return (
-        f"// {name} - exportado por lead_pattern.py (Replicant Pattern Acid Gen)\n"
+        f"// {name} - exported by lead_pattern.py (Replicant Pattern Acid Gen)\n"
         f"// seq_length = {info['length']}, seq_rate = {info['rate_index']} "
         f"({info['rate_name']}), seq_swing = 0.0\n"
         f"let seq = create_default_steps(&[\n"
@@ -450,7 +450,7 @@ def generate_lead_pattern(
                 daw_seq_path.write_text(snippet, encoding="utf-8")
                 saved_paths.append(daw_seq_path)
             except Exception as e:
-                print(f"[Aviso] No se pudo copiar el snippet a {daw_mid.parent}: {e}")
+                print(f"[Warning] Could not copy the snippet to {daw_mid.parent}: {e}")
 
     return saved_paths, notes_placed, export_info
 
@@ -495,9 +495,9 @@ def generate_all_lead_styles(
 
 def _print_catalog():
     print("=" * 84)
-    print("  LEAD PATTERNS PARA REPLICANTWAVE")
+    print("  LEAD PATTERNS FOR REPLICANTWAVE")
     print("=" * 84)
-    print(f"{'clave':<16} {'BPM':>4}  {'Raíz':<6} {'Compases':<8} Preset de ReplicantWave")
+    print(f"{'key':<16} {'BPM':>4}  {'Root':<6} {'Bars':<8} ReplicantWave preset")
     print("-" * 84)
     for key, cfg in LEAD_STYLES.items():
         root = f"{midi_to_note_name(cfg['root'])}/{cfg['root']}"
@@ -505,36 +505,36 @@ def _print_catalog():
         print(f"{key:<16} {cfg['bpm']:>4.0f}  {root:<6} {phrase_bars:<8} {cfg['preset']}")
         print(f"  {cfg['desc']}")
     print("-" * 84)
-    print("Uso: python3 lead_pattern.py --style <clave> [--bpm N] [--root NOTA] [--bars N]")
-    print("     python3 lead_pattern.py --style <clave> --replicantwave")
+    print("Usage: python3 lead_pattern.py --style <key> [--bpm N] [--root NOTE] [--bars N]")
+    print("     python3 lead_pattern.py --style <key> --replicantwave")
     print("     python3 lead_pattern.py --style all")
     print("=" * 84)
 
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Generador de patrones de LEAD para el sintetizador ReplicantWave"
+        description="LEAD pattern generator for the ReplicantWave synth"
     )
     parser.add_argument(
         "--style", type=str, default="neon_blade",
         choices=list(LEAD_STYLES.keys()) + ["all"],
-        help="Estilo de lead (default: neon_blade) o 'all' para el pack completo",
+        help="Lead style (default: neon_blade) or 'all' for the full pack",
     )
-    parser.add_argument("--bpm", type=float, default=None, help="Sobrescribe el BPM sugerido")
-    parser.add_argument("--root", type=str, default=None, help="Sobrescribe la raíz (MIDI o nota, C4=60)")
-    parser.add_argument("--bars", type=int, default=4, help="Compases (default: 4)")
-    parser.add_argument("--seed", type=int, default=None, help="Semilla para reproducir una toma")
+    parser.add_argument("--bpm", type=float, default=None, help="Override the suggested BPM")
+    parser.add_argument("--root", type=str, default=None, help="Override the root (MIDI or note name, C4=60)")
+    parser.add_argument("--bars", type=int, default=4, help="Bars (default: 4)")
+    parser.add_argument("--seed", type=int, default=None, help="Seed to reproduce a take")
     parser.add_argument(
         "--no-humanize", action="store_true",
-        help="Desactivar el micro-timing (±2 ticks) del clip MIDI",
+        help="Disable the MIDI clip's micro-timing (±2 ticks)",
     )
     parser.add_argument(
         "--replicantwave", action="store_true",
-        help="Exportar también al secuenciador de 64 pasos (fragmento Rust)",
+        help="Also export to the 64-step sequencer (Rust snippet)",
     )
-    parser.add_argument("--output", type=str, default=None, help="Ruta de guardado para un único .mid")
-    parser.add_argument("--seq-output", type=str, default=None, help="Ruta del fragmento Rust exportado")
-    parser.add_argument("--list", action="store_true", help="Listar estilos disponibles y salir")
+    parser.add_argument("--output", type=str, default=None, help="Output path for a single .mid")
+    parser.add_argument("--seq-output", type=str, default=None, help="Path for the exported Rust snippet")
+    parser.add_argument("--list", action="store_true", help="List available styles and exit")
 
     args = parser.parse_args()
 
@@ -551,7 +551,7 @@ def main():
 
     if args.style == "all":
         print("=" * 78)
-        print("  LEAD PACK - REPLICANTWAVE (cada estilo con su BPM y tónica)")
+        print("  LEAD PACK - REPLICANTWAVE (each style with its own BPM and key)")
         print("=" * 78)
         pack = generate_all_lead_styles(
             bpm=args.bpm,
@@ -563,11 +563,11 @@ def main():
         for key, paths, count, info in pack:
             cfg = LEAD_STYLES[key]
             print(f"\n[OK] {key} ({cfg['preset']}, {cfg['bpm']:.0f} BPM):")
-            print(f"  • Notas colocadas: {count}")
+            print(f"  • Notes placed: {count}")
             for p in paths:
                 print(f"  -> {p}")
             if info:
-                print(f"  • Secuenciador: {info['length']} pasos a {info['rate_name']} -> {info['path']}")
+                print(f"  • Sequencer: {info['length']} steps at {info['rate_name']} -> {info['path']}")
         return
 
     cfg = get_lead_style(args.style)
@@ -578,11 +578,11 @@ def main():
     print("=" * 78)
     print(f"  LEAD PATTERN - {args.style.upper()}")
     print("=" * 78)
-    print(f"Preset:  {cfg['preset']} (ReplicantWave · categoría Lead)")
-    print(f"Tempo:   {effective_bpm} BPM | Raíz: {effective_root} "
-          f"({midi_to_note_name(effective_root)}) | Compases: {args.bars}")
-    print(f"Semilla: {effective_seed} (repítela con --seed {effective_seed})")
-    print(f"Sonido:  {cfg['desc']}")
+    print(f"Preset:  {cfg['preset']} (ReplicantWave · Lead category)")
+    print(f"Tempo:   {effective_bpm} BPM | Root: {effective_root} "
+          f"({midi_to_note_name(effective_root)}) | Bars: {args.bars}")
+    print(f"Seed:    {effective_seed} (repeat it with --seed {effective_seed})")
+    print(f"Sound:   {cfg['desc']}")
 
     out_path = Path(args.output) if args.output else None
     seq_out = Path(args.seq_output) if args.seq_output else None
@@ -598,19 +598,19 @@ def main():
         seq_output_path=seq_out,
     )
 
-    print(f"\n[OK] Patrón de lead generado:")
-    print(f"  • Notas colocadas: {count}")
+    print(f"\n[OK] Lead pattern generated:")
+    print(f"  • Notes placed: {count}")
     for p in saved_paths:
         print(f"  -> {p}")
 
     if info:
-        print(f"\n[ReplicantWave] Secuenciador de 64 pasos:")
-        print(f"  • Longitud: {info['length']} pasos | Rate: {info['rate_index']} ({info['rate_name']})")
+        print(f"\n[ReplicantWave] 64-step sequencer:")
+        print(f"  • Length: {info['length']} steps | Rate: {info['rate_index']} ({info['rate_name']})")
         if info["clamped"]:
-            print(f"  • Aviso: {info['clamped']} notas recortadas a -24..+24 semitonos")
+            print(f"  • Warning: {info['clamped']} notes clamped to -24..+24 semitones")
         if info["dropped"]:
-            print(f"  • Aviso: {info['dropped']} notas fuera de los 64 pasos descartadas")
-        print(f"  • Fragmento Rust: {info['path']}")
+            print(f"  • Warning: {info['dropped']} notes beyond the 64 steps were dropped")
+        print(f"  • Rust snippet: {info['path']}")
         print("\n" + info["snippet"])
 
 
