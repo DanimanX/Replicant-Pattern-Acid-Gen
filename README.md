@@ -1,6 +1,6 @@
 # Replicant Pattern Acid Gen
 
-![Replicant Pattern Acid Gen demo](docs/demo.gif)
+![Replicant Pattern Acid Gen demo](docs/spot.gif)
 
 Acid Techno MIDI pattern generator (acid bass, kick, hi-hats, pads and leads) for **Bitwig Studio** and **REAPER** (SMF format 0, 480 PPQ). Tempo and root note are configurable; each artist style ships with its own defaults.
 
