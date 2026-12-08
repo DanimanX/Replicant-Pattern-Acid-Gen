@@ -157,4 +157,7 @@ __pycache__/
 Bitwig/
 
 # Generated MIDI outputs
-output/*.mid
+output/*
+!output/.gitkeep
+# Secuenciador exportado para ReplicantWave (fragmentos Rust generados)
+*.txt_ReplicantWaveSeq.txt

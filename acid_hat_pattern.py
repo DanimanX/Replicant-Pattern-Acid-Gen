@@ -23,6 +23,8 @@ from midi_core import (
     TICKS_PER_BAR,
     note_name_to_midi,
     build_timestamped_filename,
+    resolve_same_pitch_overlaps,
+    add_notes_to_track,
 )
 
 # Nombre canónico de salida (sin timestamp). Un script = un archivo con este nombre.
@@ -49,6 +51,7 @@ def generate_acid_hat(
     track = seq.track
 
     hits_count = 0
+    notes = []
 
     for bar in range(total_bars):
         bar_tick = bar * TICKS_PER_BAR
@@ -62,8 +65,7 @@ def generate_acid_hat(
                 # CONTRATIEMPO (Offbeat Hat): Pulso principal bailable
                 vol = max(90, min(127, offbeat_vol - random.randint(0, 8)))
                 duration = int(TICKS_PER_16TH * 0.75)
-                track.add_note(tick=step_tick, duration_ticks=duration, note=note, velocity=vol, channel=channel)
-                hits_count += 1
+                notes.append({"tick": step_tick, "dur": max(1, duration), "note": note, "vel": vol})
 
             elif enable_rolling:
                 if is_kick_beat:
@@ -71,8 +73,7 @@ def generate_acid_hat(
                     if random.random() > 0.65:
                         vol = max(30, min(80, ghost_vol + random.randint(-6, 6)))
                         duration = int(TICKS_PER_16TH * 0.40)
-                        track.add_note(tick=step_tick, duration_ticks=duration, note=note, velocity=vol, channel=channel)
-                        hits_count += 1
+                        notes.append({"tick": step_tick, "dur": max(1, duration), "note": note, "vel": vol})
                 else:
                     # Semicorcheas intermedias (2, 4, 6, 8, 10, 12, 14, 16): rolling drive continuo
                     if random.random() > 0.15:
@@ -80,8 +81,12 @@ def generate_acid_hat(
                         # Micro-delay sutil (swing analógico entre 0 y 8 ticks)
                         micro_delay = random.randint(0, 8)
                         duration = int(TICKS_PER_16TH * 0.50)
-                        track.add_note(tick=step_tick + micro_delay, duration_ticks=duration, note=note, velocity=vol, channel=channel)
-                        hits_count += 1
+                        notes.append({
+                            "tick": step_tick + micro_delay,
+                            "dur": max(1, duration),
+                            "note": note,
+                            "vel": vol,
+                        })
 
         # Redobles / Fills especiales:
         if enable_fills:
@@ -89,16 +94,18 @@ def generate_acid_hat(
                 # Final del compás 2 (pasos 15 y 16): mini redoble rápido
                 t15 = bar_tick + 14 * TICKS_PER_16TH
                 t16 = bar_tick + 15 * TICKS_PER_16TH
-                track.add_note(tick=t15, duration_ticks=int(TICKS_PER_16TH * 0.5), note=note, velocity=110, channel=channel)
-                track.add_note(tick=t16, duration_ticks=int(TICKS_PER_16TH * 0.5), note=note, velocity=125, channel=channel)
-                hits_count += 2
+                notes.append({"tick": t15, "dur": max(1, int(TICKS_PER_16TH * 0.5)), "note": note, "vel": 110})
+                notes.append({"tick": t16, "dur": max(1, int(TICKS_PER_16TH * 0.5)), "note": note, "vel": 125})
             elif bar == (total_bars - 1):
                 # Final del compás final (pasos 13 a 16): ametralladora creciente
                 fill_hits = [(12, 95), (13, 108), (14, 120), (15, 127)]
                 for step_idx, v in fill_hits:
                     t = bar_tick + step_idx * TICKS_PER_16TH
-                    track.add_note(tick=t, duration_ticks=int(TICKS_PER_16TH * 0.55), note=note, velocity=v, channel=channel)
-                    hits_count += 1
+                    notes.append({"tick": t, "dur": max(1, int(TICKS_PER_16TH * 0.55)), "note": note, "vel": v})
+
+    # Mismo pitch (hi-hat cerrado): los redobles no deben solaparse con el rolling.
+    resolve_same_pitch_overlaps(notes)
+    hits_count = add_notes_to_track(track, notes, channel=channel)
 
     if output_path is None:
         output_dir = SCRIPT_DIR / "output"

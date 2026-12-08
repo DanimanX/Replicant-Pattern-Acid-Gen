@@ -26,6 +26,8 @@ from midi_core import (
     TICKS_PER_BAR,
     note_name_to_midi,
     build_timestamped_filename,
+    resolve_same_pitch_overlaps,
+    add_notes_to_track,
 )
 
 # Estilos disponibles
@@ -360,8 +362,7 @@ def generate_bass_acid_rush(
                         })
 
     # Renderizar notas al MIDI Track
-    notes_placed = 0
-    total_steps = len(grid)
+    notes = []
 
     for i, item in enumerate(grid):
         bar_idx = i // 16
@@ -374,14 +375,16 @@ def generate_bass_acid_rush(
             gate = item.get("gate", 0.80)
             duration = int(TICKS_PER_16TH * gate)
 
-            track.add_note(
-                tick=step_tick,
-                duration_ticks=duration,
-                note=note_num,
-                velocity=vel,
-                channel=0
-            )
-            notes_placed += 1
+            notes.append({
+                "tick": step_tick,
+                "dur": max(1, duration),
+                "note": note_num,
+                "vel": vel,
+            })
+
+    # Mecanismo: el Note-Off de un slide no puede silenciar la nota siguiente del mismo pitch.
+    resolve_same_pitch_overlaps(notes)
+    notes_placed = add_notes_to_track(track, notes)
 
     # Definir ruta de guardado
     if output_path is None:

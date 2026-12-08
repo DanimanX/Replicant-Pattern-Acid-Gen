@@ -33,6 +33,8 @@ from midi_core import (
     TICKS_PER_BAR,
     note_name_to_midi,
     build_timestamped_filename,
+    resolve_same_pitch_overlaps,
+    add_notes_to_track,
 )
 
 # Estilos / variaciones disponibles para Give Me Acid
@@ -380,7 +382,6 @@ def generate_bass_acid_give_me_acid(
                             grid.append({"type": "off"})
 
     # Renderizar notas al MIDI Track
-    notes_placed = 0
     raw_notes = []
 
     for i, item in enumerate(grid):
@@ -403,24 +404,9 @@ def generate_bass_acid_give_me_acid(
             })
 
     # Resolver solapes entre notas del MISMO tono para no matar la siguiente nota
-    for i, current in enumerate(raw_notes):
-        end_tick = current["tick"] + current["dur"]
-        for later in raw_notes[i + 1:]:
-            if later["tick"] >= end_tick:
-                break
-            if later["note"] == current["note"]:
-                current["dur"] = max(1, later["tick"] - current["tick"])
-                break
+    resolve_same_pitch_overlaps(raw_notes)
 
-    for n in raw_notes:
-        track.add_note(
-            tick=n["tick"],
-            duration_ticks=n["dur"],
-            note=n["note"],
-            velocity=n["vel"],
-            channel=0
-        )
-        notes_placed += 1
+    notes_placed = add_notes_to_track(track, raw_notes)
 
     if output_path is None:
         output_dir = SCRIPT_DIR / "output"

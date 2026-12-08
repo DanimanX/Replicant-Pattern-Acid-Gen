@@ -54,6 +54,8 @@ from midi_core import (
     TICKS_PER_BAR,
     note_name_to_midi,
     build_timestamped_filename,
+    resolve_same_pitch_overlaps,
+    add_notes_to_track,
 )
 
 # Nombre canónico de salida (sin timestamp). Un script = un archivo con este nombre.
@@ -169,18 +171,9 @@ def _resolve_notes(motif: tuple, root_note: int, total_bars: int) -> List[dict]:
                 "vel": max(1, min(127, LAYER_VOL[layer])),
             })
 
-    notes.sort(key=lambda n: (n["tick"], n["note"]))
-
     # Mecanismo: dos notas del MISMO pitch nunca pueden solaparse (el Note-Off de la primera
     # mataría la segunda). Se acorta la anterior hasta el ataque de la siguiente.
-    for i, current in enumerate(notes):
-        end = current["tick"] + current["dur"]
-        for later in notes[i + 1:]:
-            if later["tick"] >= end:
-                break
-            if later["note"] == current["note"]:
-                current["dur"] = max(1, later["tick"] - current["tick"])
-                break
+    resolve_same_pitch_overlaps(notes)
 
     return notes
 
@@ -201,14 +194,7 @@ def generate_bass_acid_blade(
     track = seq.track
 
     notes = _resolve_notes(motif, root_note, total_bars)
-    for n in notes:
-        track.add_note(
-            tick=n["tick"],
-            duration_ticks=n["dur"],
-            note=n["note"],
-            velocity=n["vel"],
-            channel=0,
-        )
+    add_notes_to_track(track, notes)
 
     if output_path is None:
         output_dir = SCRIPT_DIR / "output"
