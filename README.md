@@ -1,5 +1,7 @@
 # Replicant Pattern Acid Gen
 
+![Replicant Pattern Acid Gen demo](docs/demo.gif)
+
 Acid Techno MIDI pattern generator (acid bass, kick, hi-hats, pads and leads) for **Bitwig Studio** and **REAPER** (SMF format 0, 480 PPQ). Tempo and root note are configurable; each artist style ships with its own defaults.
 
 Every script writes the clip to:
@@ -11,8 +13,6 @@ The file name depends on how you generate:
 
 - **Individual scripts**: `YYYYMMDDHHMM_<name>.mid`. One file per script; running again within the same minute overwrites it (handy to redo a take).
 - **Kits (`generate_all.py` and GUI)**: `YYYYMMDDHHMM_<Set>_<NN>_<name>.mid`. The `<Set>` tag and the `<NN>` sequence number mean two kits made in the same minute **never share a file**. By default each kit has 10 tracks: bass, artist-specific kick, hats, rush, artist pattern, a ReplicantWave pad and a ReplicantWave lead (with its 64-step `.txt` sequencer snippet).
-
-![Replicant Pattern Acid Gen demo](docs/demo.gif)
 
 ## Quick start
 
