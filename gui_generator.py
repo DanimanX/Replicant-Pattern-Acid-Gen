@@ -76,6 +76,15 @@ class AcidGeneratorGUI(tk.Tk):
         self.configure(bg="#1E1E1E")
 
         self.setup_ui()
+        if self.os_name == "darwin":
+            self._fix_mac_buttons(self)
+
+    def _fix_mac_buttons(self, widget):
+        """macOS ignora `bg` en tk.Button: con texto claro quedan ilegibles."""
+        for child in widget.winfo_children():
+            if isinstance(child, tk.Button):
+                child.configure(fg="#111111", activeforeground="#111111")
+            self._fix_mac_buttons(child)
 
     def setup_ui(self):
         # Header

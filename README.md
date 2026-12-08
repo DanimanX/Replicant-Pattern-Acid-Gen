@@ -12,6 +12,8 @@ El nombre depende de cómo generes:
 - **Scripts individuales**: `YYYYMMDDHHMM_<nombre>.mid`. Un archivo por script; si repites dentro del mismo minuto, se sobrescribe (útil para regenerar una toma).
 - **Kits (`generate_all.py` y GUI)**: `YYYYMMDDHHMM_<Set>_<NN>_<nombre>.mid`. La etiqueta `<Set>` y el correlativo `<NN>` hacen que dos kits del mismo minuto **nunca compartan archivo**, y se guardan dentro de la carpeta del artista (`output/<Artista>/` y `Acid_Sequences/<Artista>/`). Cada kit incluye por omisión 10 pistas: bajo, bombo específico del artista, hats, rush, patrón del artista, pad para ReplicantWave y lead para ReplicantWave (con su snippet `.txt` de 64 pasos para el secuenciador).
 
+![Demo de la CLI y la GUI](docs/demo.gif)
+
 ---
 
 ## Scripts
